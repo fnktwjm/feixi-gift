@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF6900">
+<title>小米之家 · 礼品选购清单</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF6900'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='Arial'%3E小%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --orange:#FF6900; --orange-d:#E55A00; --orange-l:#FFF3E8;
+  --ink:#1F2937; --muted:#6B7280; --line:#EAECEF; --bg:#F6F7F9;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  -webkit-user-select:none;user-select:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+img{display:block;max-width:100%;pointer-events:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;padding:0;color:inherit}
+
+/* 顶部 */
+.hero{background:linear-gradient(125deg,#FF7A12,#FF5A00 58%,#F24A00);color:#fff;padding:8px 14px 9px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand{font-size:11px;letter-spacing:.1em;opacity:.92;font-weight:600;line-height:1.2}
+.hero h1{margin:1px 0;font-size:17px;letter-spacing:.02em;line-height:1.2}
+.sub{margin:0;font-size:10.5px;line-height:1.35;opacity:.9}
+
+/* 工具栏 */
+.toolbar{position:sticky;top:0;z-index:30;background:#F6F7F9;border-bottom:1px solid var(--line);padding:8px 12px 6px}
+.toolbar-inner{max-width:1180px;margin:0 auto}
+.search-row{display:flex;gap:8px}
+.search{flex:1;min-width:0;position:relative}
+.search input{width:100%;height:38px;border:1px solid #E2E5EA;background:#fff;border-radius:19px;
+  padding:0 28px 0 30px;font-size:13.5px;outline:none;color:var(--ink)}
+.search input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,105,0,.12)}
+.search .ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9AA1AC;font-size:14px}
+.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;
+  color:#98A0AA;font-size:15px;line-height:24px;text-align:center;display:none}
+.search .clear.show{display:block}
+.sel{height:38px;border:1px solid #E2E5EA;border-radius:19px;background:#fff;padding:0 20px 0 9px;font-size:12px;color:#374151;outline:none;min-width:0;flex:none}
+.sortbtn{height:38px;flex:none;border:1px solid #E2E5EA;border-radius:19px;background:#fff;padding:0 11px;display:flex;align-items:center;gap:3px;
+  font-size:12px;font-weight:600;color:#374151;white-space:nowrap}
+.sortbtn:active{background:#F7F8FA}
+.sortbtn .si{font-size:14px;color:var(--orange-d);font-weight:800}
+.sortbtn.desc .si{transform:rotate(180deg)}
+/* 当前条件汇总：明确使用方法 + 展示生效条件 + 一键清除 */
+.filterbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;margin-top:7px;min-height:22px}
+.fb-guide{font-size:11px;color:#9AA1AC;white-space:nowrap}
+.fb-conds{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.fb-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--orange-d);background:var(--orange-l);
+  border:1px solid #FFD8B5;border-radius:11px;padding:2px 5px 2px 8px;line-height:1.4}
+.fb-tag .fbx{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;
+  font-size:11px;color:#C2410C;line-height:1}
+.fb-all{font-size:11px;color:#9AA1AC}
+.fb-sum{font-size:11px;color:#8B94A1}
+.fb-clear{margin-left:auto;font-size:11px;font-weight:600;color:var(--orange-d);background:#fff;border:1px solid #FFD8B5;
+  border-radius:11px;padding:3px 9px;white-space:nowrap;display:none}
+.fb-clear.show{display:inline-block}
+.fb-clear:active{background:#FFF3E6}
+.chips-wrap{position:relative}
+.chips-wrap::before,.chips-wrap::after{content:"";position:absolute;top:0;bottom:0;width:34px;pointer-events:none;z-index:2;opacity:0;transition:opacity .2s}
+.chips-wrap::before{left:0;background:linear-gradient(90deg,var(--bg) 12%,rgba(246,247,249,0))}
+.chips-wrap::after{right:0;background:linear-gradient(270deg,var(--bg) 12%,rgba(246,247,249,0))}
+.chips-wrap.fade-left::before{opacity:1}
+.chips-wrap.fade-right::after{opacity:1}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 1px 1px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:28px;line-height:28px;padding:0 12px;border-radius:14px;background:#fff;border:1px solid #E5E8EC;
+  font-size:12.5px;color:#4B5563;white-space:nowrap}
+.chip b{font-weight:600;font-size:10.5px;color:#9AA1AC;margin-left:3px}
+.chip.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+.chip.on b{color:rgba(255,255,255,.8)}
+.chip.zero{opacity:.4;pointer-events:none}
+
+
+/* 列表 */
+main{max-width:1180px;margin:0 auto;padding:10px 10px 94px}
+.grid{display:flex;align-items:flex-start;gap:10px}
+.gcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(16,24,40,.05),0 0 0 1px rgba(16,24,40,.035);
+  display:flex;flex-direction:column;position:relative}
+.card .pic{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;padding:8px 10px;border-bottom:1px solid #F5F6F8}
+.card .pic img{width:100%;height:100%;object-fit:contain}
+@keyframes picfade{from{opacity:.25}to{opacity:1}}
+.card .pic img.fade{animation:picfade .22s ease}
+/* 多规格：默认收起的规格区 + 选规格入口 */
+.specwrap{display:none}
+.specwrap.open{display:block}
+.spec-entry{width:100%;height:40px;border-radius:10px;border:1px solid var(--orange);background:var(--orange-l);color:var(--orange-d);
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:7px;transition:.12s}
+.spec-entry:active{background:#FFE6D0}
+.spec-entry::after{content:"⌄";font-size:12px}
+.spec-entry.on::after{content:"⌃"}
+/* 多规格：规格图预览小图条 */
+.vstrip{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;margin:8px 0 2px;overflow:visible}
+.vstrip::-webkit-scrollbar{display:none}
+.vst{position:relative;flex:none;width:32px;height:32px;border-radius:8px;border:1px solid #E3E7EC;background:#FBFCFD;padding:2.5px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vst::after{content:"";position:absolute;inset:-6px;border-radius:12px}
+.vst img{width:100%;height:100%;object-fit:contain;border-radius:4px}
+.vst.on{border-color:#FFB97A;box-shadow:0 0 0 2px rgba(255,105,0,.10)}
+.card .body{padding:9px 10px 10px;display:flex;flex-direction:column;flex:1}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.tag{font-size:10px;color:var(--orange-d);background:var(--orange-l);border-radius:5px;padding:2px 6px;font-weight:600;white-space:nowrap;line-height:1.4}
+.stars{font-size:10px;letter-spacing:1px;color:#E0E3E8;white-space:nowrap}
+.stars i{font-style:normal;color:#FF6900}
+.card h3{margin:0 0 4px;font-size:13.5px;line-height:1.45;font-weight:700;color:#111827;text-align:left;
+  white-space:normal;word-break:break-word;display:block;overflow:visible}
+.feat{font-size:11px;color:#8B94A1;line-height:1.55;margin-bottom:5px;white-space:normal;word-break:break-word;text-align:left;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;padding-right:38px}
+.feat.open{-webkit-line-clamp:unset;display:block;overflow:visible;padding-right:0}
+.feat .fp{display:inline;max-width:100%}
+.feat .fp+.fp::before{content:"｜";color:#C9D0D9;margin:0 2px;font-weight:500}
+.feat-wrap{position:relative}
+.feat-more{position:absolute;right:0;bottom:0;color:var(--orange-d);font-size:11px;font-weight:600;background:#fff;
+  padding-left:6px;line-height:1.55}
+.feat-more::after{content:"⌄"}
+.feat-more.on{position:static;padding-left:4px}
+.feat-more.on::after{content:"⌃"}
+.price-row{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;flex-wrap:wrap;margin-top:1px}
+.price{font-size:18px;font-weight:800;color:var(--orange-d);letter-spacing:-.02em;line-height:1.25}
+.orig{font-size:11px;color:#B0B7C0;text-decoration:line-through}
+.specs{margin:5px 0 2px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.specs span{font-size:10.5px;color:#7B8491;background:#F7F8FA;border-radius:4px;padding:2px 5px;white-space:normal;line-height:1.4}
+.card .pic{text-decoration:none;position:relative}
+.card .pic:active{opacity:.85}
+.card-actions{display:flex;align-items:stretch;margin-top:8px}
+.card-actions .stepper{flex:1;min-width:0;margin:0}
+@media (max-width:560px){.hero{padding:8px 14px 9px}.grid,.gcol{gap:9px}}
+@media (max-width:380px){.search input{padding:0 24px 0 26px;font-size:13px}.search .ico{left:8px;font-size:13px}.sel{padding:0 14px 0 8px}}
+@media (max-width:345px){.search-row{flex-wrap:wrap}.search{flex:1 1 100%}.sel{flex:1 1 0}}
+.hero{padding-top:calc(8px + env(safe-area-inset-top))}
+/* 多规格：每个规格单独一行、单独加购 */
+.vrw{margin:5px 0 2px;display:flex;flex-direction:column;gap:4px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 62px;align-items:center;gap:1px 5px;background:#F8F9FB;
+  border:1px solid #EEF1F4;border-radius:9px;padding:5px 5px 5px 8px}
+.vrow .vn{font-size:11px;color:#4B5563;font-weight:600;line-height:1.35;white-space:normal;word-break:break-word;overflow:visible}
+.vrow .vp{font-size:12px;color:#C2410C;font-weight:700;line-height:1.3}
+.vrow .vp .vorig{display:block;font-size:9.5px;color:#B0B7C0;text-decoration:line-through;font-weight:500;line-height:1.25;margin-top:1px}
+.vctl{grid-column:2;grid-row:1/3;display:flex;justify-content:flex-end}
+.vrw:not(.open) .vrow:nth-child(n+3){display:none}
+.morebtn{width:100%;height:26px;border-radius:8px;background:#fff;border:1px dashed #DEE3E9;color:#7B8491;
+  font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;
+  transition:.15s}
+.morebtn:active{background:#F7F8FA}
+.morebtn.inline{width:auto;height:22px;padding:0 8px;margin:0;border-radius:11px;font-size:10.5px;flex:none}
+/* 同价多颜色/款式：单选标签 */
+.clrs{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:8px}
+.clr{position:relative;font-size:11.5px;line-height:1.3;color:#6B7280;background:#F7F8FA;border:1px solid #E8EBEF;border-radius:12px;
+  padding:11px 12px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+  max-width:100%;white-space:normal;word-break:break-word;transition:.12s}
+.clr::after{content:"";position:absolute;inset:-3px;border-radius:14px}
+.clr.on{color:#C2410C;background:#FFF3E6;border-color:#FFB97A;font-weight:700;box-shadow:0 0 0 2px rgba(255,105,0,.08)}
+.clrs:not(.open) .clr.xtra{display:none}
+.addbtn.tiny{position:relative;width:58px;height:40px;border-radius:10px;font-size:11.5px;padding:0;gap:2px}
+.addbtn.tiny::after{content:"";position:absolute;inset:-3px;border-radius:13px}
+.stepper{margin-top:8px}
+.card-actions .stepper{margin-top:0}
+.addbtn{position:relative;width:100%;height:44px;border-radius:11px;background:linear-gradient(120deg,#FF7F1F,#FF5F00);color:#fff;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:3px;transition:.15s;box-shadow:0 2px 6px rgba(255,105,0,.18);white-space:nowrap}
+.addbtn::after{content:"";position:absolute;inset:0;border-radius:11px}
+.addbtn:active{transform:scale(.97)}
+.addbtn.added{background:linear-gradient(120deg,#FF7F1F,#FF5F00)}
+.qtybox{height:44px;border-radius:11px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.qtybox button{position:relative;width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.2);color:#fff;font-size:17px;line-height:1;font-weight:600}
+.qtybox button::after{content:"";position:absolute;inset:-4px;border-radius:12px}
+.qtybox .n{font-size:14px;font-weight:700;min-width:20px;text-align:center}
+.qtybox button,.addbtn{touch-action:manipulation;-webkit-touch-callout:none}
+/* 分区标题：解释排序，避免价格跳动被误认为排序错误 */
+.sechead{display:flex;align-items:baseline;gap:8px;margin:13px 2px 8px}
+.sechead:first-child{margin-top:0}
+.sechead h2{margin:0;display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:#111827;letter-spacing:.01em}
+.sechead h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--orange);flex:none}
+.sechead .secsub{margin-left:auto;font-size:11px;color:#9AA1AC;white-space:nowrap}
+.sechead.plain h2::before{background:#CBD2DA}
+.sec + .sec{margin-top:18px}
+.badges{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:0 0 6px}
+.card .ver,.card .hotst{display:inline-block;font-size:9.5px;font-weight:700;line-height:1;padding:4px 6px;border-radius:6px;letter-spacing:.01em;white-space:nowrap}
+.card .ver.new{color:#1D4ED8;background:#EEF5FF;border:1px solid #CFE0FF}
+.card .ver.cur{color:#047857;background:#ECFDF5;border:1px solid #C6F0DD}
+.card .hotst.winter{color:#C2410C;background:#FFF1E6;border:1px solid #FFD8B5}
+.card .hotst.star{color:#BE123C;background:#FFF1F2;border:1px solid #FFD5DC}
+.sep-line{grid-column:1/-1;height:0;border-top:1px dashed #E7EAEE;margin:6px 2px 2px}
+.empty{padding:60px 10px;text-align:center;color:#9AA1AC;font-size:13px;display:none}
+.foot{max-width:1180px;margin:0 auto;padding:0 14px 24px;font-size:11px;color:#A0A7B0;line-height:1.7}
+.foot b{color:#7B8491;font-weight:600}
+
+/* 底部结算条 */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);
+  border-top:1px solid #ECEEF2;box-shadow:0 -6px 20px rgba(16,24,40,.06);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bottombar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.sum{flex:1;min-width:0;line-height:1.25}
+.sum .c{font-size:12px;color:#7B8491}
+.sum .t{font-size:20px;font-weight:800;color:var(--orange-d);letter-spacing:-.02em}
+.go{height:42px;padding:0 22px;border-radius:21px;background:linear-gradient(120deg,#FF7A12,#FF5A00);color:#fff;font-size:14px;font-weight:700;
+  box-shadow:0 4px 12px rgba(255,105,0,.28);transition:background .15s,transform .1s}
+.go:active:not(:disabled){transform:scale(.98)}
+.go:disabled{background:#E9EBEF;color:#A7ADB7;box-shadow:none;cursor:not-allowed}
+
+/* 弹层清单 */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:680px;max-height:86vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;
+  transform:translateY(24px);transition:transform .22s;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.mask.show .sheet{transform:translateY(0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid #F1F2F4}
+.sheet-head h2{margin:0;font-size:16px}
+.close{width:30px;height:30px;border-radius:50%;background:#F4F5F7;color:#6B7280;font-size:14px}
+.list{overflow:auto;padding:6px 14px;flex:1;-webkit-overflow-scrolling:touch}
+.row{display:flex;gap:10px;padding:10px 0;min-height:88px;border-bottom:1px dashed #EEF0F3}
+.row .th{width:54px;height:54px;flex:0 0 54px;border-radius:9px;border:1px solid #EFF1F4;background:#fff;padding:3px;display:flex;align-items:center;justify-content:center}
+.row .th img{width:100%;height:100%;object-fit:contain}
+.row .info{flex:1;min-width:0}
+.row .nm{font-size:13px;font-weight:600;line-height:1.35;color:#111827}
+.row .spec-chip{display:inline-block;font-size:11px;font-weight:600;color:#C2410C;background:#FFF3E8;border-radius:5px;padding:1px 6px;margin-left:2px;vertical-align:1px}
+.row .pp{font-size:11.5px;color:#8A929E;margin-top:3px}
+.row .sub{font-size:12.5px;color:var(--orange-d);font-weight:700;margin-top:3px}
+.row .ops{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:2px}
+.qtybox.sm{height:34px;padding:0 4px;border-radius:17px}
+.qtybox.sm button{position:relative;width:30px;height:30px;font-size:15px}
+.qtybox.sm button::after{content:"";position:absolute;inset:-7px;border-radius:17px}
+.qtybox.sm .n{font-size:13px;min-width:18px}
+.del{position:relative;font-size:12px;color:#6B7280;padding:8px 4px;min-width:44px;text-align:center}
+.del::after{content:"";position:absolute;inset:-6px -8px;border-radius:12px}
+.emptyList{text-align:center;color:#9AA1AC;font-size:12.5px;padding:34px 0 40px}
+.sheet-foot{border-top:1px solid #F1F2F4;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.buyer{margin-bottom:10px}
+.buyer input{width:100%;height:38px;border:1px solid #E5E7EB;border-radius:10px;padding:0 12px;font-size:13px;color:#1F2937;background:#F9FAFB;outline:none}
+.buyer input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,105,0,.10)}
+.total-row{font-size:13px;color:#4B5563;margin-bottom:10px}
+.total-row b{color:#111827}
+.total-row strong{font-size:20px;color:var(--orange-d);font-weight:800;margin-left:4px}
+.btn-row{display:flex;gap:8px}
+.btn-row button{height:40px;border-radius:20px;font-size:13px;font-weight:600;flex:1}
+.ghost{background:#F5F6F8;color:#4B5563}
+.primary{background:linear-gradient(120deg,#FF7A12,#FF5A00);color:#fff;flex:1.3 !important}
+.tip{font-size:10.5px;color:#A0A7B0;margin-top:8px;line-height:1.5}
+
+/* 二次确认弹窗（不依赖浏览器原生 confirm，避免内置浏览器拦截） */
+.cfmMask{position:fixed;inset:0;z-index:90;background:rgba(17,24,39,.5);display:flex;align-items:center;justify-content:center;
+  padding:22px;opacity:0;pointer-events:none;transition:opacity .18s}
+.cfmMask.show{opacity:1;pointer-events:auto}
+.cfm{width:100%;max-width:340px;background:#fff;border-radius:16px;padding:22px 20px 16px;text-align:center;
+  box-shadow:0 16px 44px rgba(0,0,0,.24);transform:scale(.94);transition:transform .18s}
+.cfmMask.show .cfm{transform:scale(1)}
+.cfm .cfmIco{width:46px;height:46px;border-radius:50%;background:#FFF3E8;color:var(--orange-d);font-size:23px;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.cfm h3{margin:0 0 8px;font-size:16.5px;color:#111827}
+.cfm p{margin:0 0 18px;font-size:13px;color:#6B7280;line-height:1.65}
+.cfm p b{color:var(--orange-d);font-weight:800}
+.cfm-btns{display:flex;gap:9px}
+.cfm-btns button{height:42px;border-radius:21px;font-size:14px;font-weight:600;flex:1}
+.cfm-no{background:#F3F4F6;color:#4B5563}
+.cfm-yes{background:linear-gradient(120deg,#FF7A12,#FF5A00);color:#fff}
+.cfm-btns button:active{transform:scale(.98)}
+
+/* 清空后撤销提示 */
+.undoToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:70;
+  background:rgba(31,41,55,.95);color:#fff;border-radius:24px;padding:9px 12px 9px 18px;font-size:13px;
+  display:flex;align-items:center;gap:14px;box-shadow:0 8px 26px rgba(0,0,0,.26);white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 28px)}
+.undoToast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.undoToast button{background:none;color:#FFB173;font-weight:700;font-size:13px;padding:2px 3px;flex-shrink:0}
+
+/* 标题可点击 */
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:active{color:var(--orange-d)}
+.tarrow{font-size:10px;color:var(--orange);margin-left:3px;vertical-align:1px}
+
+
+/* 水印 */
+.wm{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden;opacity:.048}
+.wm span{position:absolute;font-size:14px;color:#5B6B82;transform:rotate(-24deg);white-space:nowrap;font-weight:500;letter-spacing:.04em}
+
+@media (min-width:720px){
+  .hero{padding:26px 16px 28px}
+  .hero h1{font-size:28px}
+  .grid,.gcol{gap:14px}
+  .mask{align-items:center}
+  .sheet{border-radius:18px;max-height:80vh}
+}
+@media print{
+  body{background:#fff}
+  .hero,.toolbar,main,.foot,.bottombar,.mask,.wm,.cfmMask,.undoToast{display:none !important}
+  #printView{display:block !important}
+}
+#printView{display:none;padding:20px}
+#printView h1{font-size:18px;margin:0 0 4px}
+#printView p{font-size:11px;color:#666;margin:0 0 12px}
+#printView table{width:100%;border-collapse:collapse;font-size:12px}
+#printView th,#printView td{border:1px solid #ddd;padding:6px 8px;text-align:left}
+#printView th{background:#FFF1E6}
+#printView td.r,#printView th.r{text-align:right}
+#printView .pt{margin-top:12px;text-align:right;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="brand">小米之家 · 肥西百大奥莱店</div>
+      <h1>礼品选购清单</h1>
+      <p class="sub">小米官网 0–300 元 · 共 145 件 · 价格更新 2026-12-16</p>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search-row">
+      <div class="search">
+        <span class="ico">🔍</span>
+        <input id="q" type="search" placeholder="搜索商品" autocomplete="off">
+        <button class="clear" id="clearQ" aria-label="清空">✕</button>
+      </div>
+      <select class="sel" id="rangeSel" aria-label="价格区间">
+        <option value="">全部价位</option>
+        <option value="0-50">0–50 元</option>
+        <option value="50-100">50–100 元</option>
+        <option value="100-150">100–150 元</option>
+        <option value="150-200">150–200 元</option>
+        <option value="200-250">200–250 元</option>
+        <option value="250-300">250–300 元</option>
+        <option value="200+">200 元以上</option>
+      </select>
+      <button class="sortbtn" id="sortBtn" type="button" aria-label="切换价格排序" title="切换价格从低到高 / 从高到低">
+        <span class="si">↑</span><span class="st">价格</span>
+      </button>
+    </div>
+    <div class="filterbar" id="filterBar" aria-live="polite">
+      <span class="fb-guide">① 选价位段　② 挑产品</span>
+      <span class="fb-conds" id="fbConds"></span>
+      <button class="fb-clear" id="fbClear" type="button">清除筛选</button>
+    </div>
+    <div class="chips-wrap" id="chipsWrap">
+      <div class="chips" id="chips" role="tablist" aria-label="商品分类筛选"></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="gridHost"></div>
+  <div class="empty" id="empty">没有符合条件的商品，换个关键词或分类试试</div>
+  <div class="foot">
+    <b>说明：</b>价格为小米商城官网 2026-12-16 页面价，实际以下单/门店当日价为准。点图片或商品名称可打开官网介绍；多规格商品可在卡片上分别选择规格加入，清单按所选规格单独计价。<br>
+    本页仅用于到店选购参考，不构成线上交易。
+  </div>
+</main>
+
+<div class="bottombar">
+  <div class="bottombar-inner">
+    <div class="sum">
+      <div class="c" id="barCount">已选 0 件</div>
+      <div class="t" id="barTotal">￥0</div>
+    </div>
+    <button class="go" id="openList">查看清单</button>
+  </div>
+</div>
+
+<div class="mask" id="mask" inert>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="已选商品清单">
+    <div class="sheet-head">
+      <h2>已选商品清单</h2>
+      <button class="close" id="closeList" aria-label="关闭">✕</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="sheet-foot">
+      <div class="buyer"><input id="buyer" type="text" maxlength="24" placeholder="选购人 / 部门（选填，方便门店核对）" autocomplete="off"></div>
+      <div class="total-row">共 <b id="totalCount">0</b> 件　合计 <strong id="totalPrice">￥0</strong></div>
+      <div class="btn-row">
+        <button class="ghost" id="clearAll">清空</button>
+        <button class="ghost" id="copyBtn">复制清单</button>
+        <button class="primary" id="printBtn">打印 / 存 PDF</button>
+      </div>
+      <div class="tip">清单只保存在本机浏览器，换设备或清除缓存后会重置。</div>
+    </div>
+  </div>
+</div>
+
+<div class="wm" id="wm" aria-hidden="true"></div>
+
+<!-- 清空二次确认弹窗 -->
+<div class="cfmMask" id="cfmMask" role="dialog" aria-modal="true" aria-labelledby="cfmTitle" inert>
+  <div class="cfm">
+    <div class="cfmIco">🗑</div>
+    <h3 id="cfmTitle">确认清空已选清单？</h3>
+    <p>当前已选 <b id="cfmCount">0</b> 件，合计 <b id="cfmAmt">￥0</b>。<br>清空后仍可在提示条中点「撤销」恢复。</p>
+    <div class="cfm-btns">
+      <button class="cfm-no" id="cfmNo">取消</button>
+      <button class="cfm-yes" id="cfmYes">确认清空</button>
+    </div>
+  </div>
+</div>
+
+<!-- 清空后可撤销 -->
+<div class="undoToast" id="undoToast">
+  <span id="undoMsg">已清空</span>
+  <button id="undoBtn">撤销</button>
+</div>
+
+<div id="printView"></div>
+
+<script>
+const ITEMS = [{"id":1,"cat":"数码影音","name":"小米活塞耳机 清新版","price":29,"priceText":"￥29","range":"0-50","orig":"—","stars":3,"feat":"铝合金音腔｜第三代平衡阻尼系统｜3.5mm 镀镍插头","img":"001.jpg","url":"https://www.mi.com/shop/buy?product_id=5059","multi":false,"colors":[],"colorImgs":[]},{"id":2,"cat":"数码影音","name":"小米无线鼠标Lite3","price":39,"priceText":"￥39","range":"0-50","orig":"—","stars":2,"feat":"小巧轻盈｜贴合手感｜即插即用","img":"002.jpg","url":"https://www.mi.com/shop/buy?product_id=21270","multi":false,"colors":["深空黑","素白灰"],"colorImgs":["sku_1a0d2cd0f59a0437.jpg","sku_7348db109a4c99ac.jpg"]},{"id":3,"cat":"日用出行","name":"小米小背包","price":39,"priceText":"￥39","range":"0-50","orig":"—","stars":3,"feat":"极简设计｜轻盈背负｜4 级防泼水","img":"003.jpg","url":"https://www.mi.com/shop/buy?product_id=11674","multi":false,"colors":["黑色 10L","黄色 10L","亮蓝色 10L","深蓝 10L"],"colorImgs":["sku_8647da3374c762e0.jpg","sku_e6fe5d6821dcad7f.jpg","sku_62f8480ed4d3f477.jpg","sku_f648878330cae62f.jpg"]},{"id":4,"cat":"智能家居","name":"米家智能温湿度计3","price":49,"priceText":"￥49","range":"0-50","orig":"—","stars":2,"feat":"六种信息展示｜大尺寸 LCD｜工业级高精度","img":"004.jpg","url":"https://www.mi.com/shop/buy?product_id=18084","multi":false,"colors":[],"colorImgs":[]},{"id":5,"cat":"生活电器","name":"米家毛球修剪器2","price":49.9,"priceText":"￥49.9","range":"0-50","orig":"—","stars":2,"feat":"强劲除球｜小巧手持｜不伤衣物","img":"005.jpg","url":"https://www.mi.com/shop/buy?product_id=21348","multi":false,"colors":[],"colorImgs":[]},{"id":6,"cat":"日用出行","name":"米家保温杯口袋版","price":59,"priceText":"￥59","range":"50-100","orig":69,"stars":3,"feat":"350mL 容量｜长效保温保冷｜小巧轻盈","img":"006.jpg","url":"https://www.mi.com/shop/buy?product_id=17976","multi":false,"colors":["缎光绿","黑色","白色","流光紫","雾樱粉"],"colorImgs":["sku_72b4ab5331215e65.jpg","sku_e321f2a9fdf6c40e.jpg","sku_1c03611ba8ec3364.jpg","sku_26655e2336da4277.jpg","sku_602cb7db77c3327e.jpg"]},{"id":7,"cat":"日用出行","name":"米家便携水杯","price":59,"priceText":"￥59","range":"50-100","orig":"—","stars":2,"feat":"轻巧便携｜食品接触级材质｜防漏杯盖","img":"007.jpg","url":"https://www.mi.com/shop/buy?product_id=21171","multi":false,"colors":["白色","黑色"],"colorImgs":["sku_77f8749ddc4cb663.jpg","sku_49f31dfd9f11f340.jpg"]},{"id":8,"cat":"健康运动","name":"米家体重秤S200","price":69,"priceText":"￥69","range":"50-100","orig":"—","stars":3,"feat":"高精度传感｜一秤多用｜小巧省空间","img":"008.jpg","url":"https://www.mi.com/shop/buy?product_id=19997","multi":false,"colors":["白色","蓝色"],"colorImgs":["sku_089c46a780f905ef.jpg","sku_43df20d5b7363c1a.jpg"]},{"id":9,"cat":"数码影音","name":"小米无线蓝牙双模鼠标2","price":69,"priceText":"￥69","range":"50-100","orig":"—","stars":2,"feat":"贴合掌心｜双模连接｜舒适办公","img":"009.jpg","url":"https://www.mi.com/shop/buy?product_id=20064","multi":false,"colors":["氧化白","夜幕黑"],"colorImgs":["sku_3f652c3018a592a2.jpg","sku_a739ed7f13af3a1a.jpg"]},{"id":10,"cat":"日用出行","name":"米家液晶小黑板多彩版（10英寸）","price":69,"priceText":"10英寸 ￥69\n13.5英寸 ￥99","range":"50-100","orig":"—","stars":3,"feat":"多彩彩屏显示｜磁吸滑槽收纳笔｜10 英寸","img":"010.jpg","url":"https://www.mi.com/shop/buy?product_id=18134","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"10英寸","price":69,"img":"sku_9d005240c6256451.jpg"},{"label":"13.5英寸","price":99,"img":"sku_8b35e77612a36ae6.jpg"}]},{"id":11,"cat":"日用出行","name":"米家小背包","price":69,"priceText":"￥69","range":"50-100","orig":99,"stars":1,"feat":"极简设计｜轻盈背负｜抗渗水面料","img":"011.jpg","url":"https://www.mi.com/shop/buy?product_id=25477","multi":false,"colors":["米色","黑色","蓝色"],"colorImgs":["sku_2542d5190767b005.jpg","sku_80bb162934476e9e.jpg","sku_d841b3310adc5b8e.jpg"]},{"id":12,"cat":"日用出行","name":"米家多功能运动休闲胸包","price":69,"priceText":"￥69","range":"50-100","orig":"—","stars":2,"feat":"四大收纳分区｜灵活扩展仓｜4 级防泼水","img":"012.jpg","url":"https://www.mi.com/shop/buy?product_id=19742","multi":false,"colors":["黑色","绿色","灰色"],"colorImgs":["sku_e0a3bae072d6a7c2.jpg","sku_68647c7282243080.jpg","sku_b40763dde28ca3bb.jpg"]},{"id":13,"cat":"智能家居","name":"米家夜灯4","price":69,"priceText":"￥69","range":"50-100","orig":79,"stars":2,"feat":"雷达精准感应｜8 个月长续航｜柔光舒适","img":"013.jpg","url":"https://www.mi.com/shop/buy?product_id=25436","multi":false,"colors":[],"colorImgs":[]},{"id":14,"cat":"智能家居","name":"米家磁吸阅读灯","price":69,"priceText":"￥69","range":"50-100","orig":79,"stars":2,"feat":"36cm 加长灯头｜Ra90 高显色｜2000mAh 电池","img":"014.jpg","url":"https://www.mi.com/shop/buy?product_id=19124","multi":false,"colors":[],"colorImgs":[]},{"id":15,"cat":"个护电器","name":"米家电动鼻毛修剪器","price":79,"priceText":"￥79","range":"50-100","orig":"—","stars":2,"feat":"立体刀头｜低噪运行｜轻巧便携","img":"015.jpg","url":"https://www.mi.com/shop/buy?product_id=19264","multi":false,"colors":[],"colorImgs":[]},{"id":16,"cat":"生活电器","name":"米家自动洗手机1S套装","price":79,"priceText":"￥79","range":"50-100","orig":99,"stars":2,"feat":"绵密泡沫｜99.9% 抑菌｜Type-C 充电","img":"016.jpg","url":"https://www.mi.com/shop/buy?product_id=19249","multi":false,"colors":[],"colorImgs":[]},{"id":17,"cat":"智能家居","name":"米家台灯2 Lite","price":79,"priceText":"￥79","range":"50-100","orig":"—","stars":2,"feat":"国标 AA 级照明｜无可视频闪｜小巧不占地","img":"017.jpg","url":"https://www.mi.com/shop/buy?product_id=19927","multi":false,"colors":[],"colorImgs":[]},{"id":18,"cat":"个护电器","name":"米家声波电动牙刷T200C","price":89,"priceText":"￥89","range":"50-100","orig":99,"stars":3,"feat":"便携旅行盒｜25 天长续航｜附双刷头","img":"018.jpg","url":"https://www.mi.com/shop/buy?product_id=18289","multi":false,"colors":["蓝色","粉色"],"colorImgs":["sku_711ade4a0e9404ac.jpg","sku_8a29c2a36cbe1fc9.jpg"]},{"id":19,"cat":"日用出行","name":"米家弹盖保温杯2","price":99,"priceText":"冰川蓝500ML ￥99\n白色500ML ￥99\n迷雾紫500ML ￥99\n藏蓝色500ML ￥99","range":"50-100","orig":"—","stars":1,"feat":"一键弹盖｜PPSU 饮水口和滤网｜316L 内胆","img":"019.jpg","url":"https://www.mi.com/shop/buy?product_id=25272","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"冰川蓝500ML","price":99,"img":"sku_34cd1828515418fd.jpg"},{"label":"白色500ML","price":99,"img":"sku_c41c4db734e77d06.jpg"},{"label":"迷雾紫500ML","price":99,"img":"sku_84eddd1677584e82.jpg"},{"label":"藏蓝色500ML","price":99,"img":"sku_edbbbbdf3a9f0be6.jpg"}]},{"id":20,"cat":"健康运动","name":"米家智能哑铃","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":2,"feat":"智能跟练｜燃脂塑形｜APP 运动记录","img":"020.jpg","url":"https://www.mi.com/shop/buy?product_id=20894","multi":false,"colors":[],"colorImgs":[]},{"id":21,"cat":"健康运动","name":"米家体脂秤 S400","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":3,"feat":"心率检测｜体脂分析｜多项身体数据","img":"021.jpg","url":"https://www.mi.com/shop/buy?product_id=19270","multi":false,"colors":["白色","蓝色"],"colorImgs":["sku_af6fbe5f3d1dc2e3.jpg","sku_fc91acc00e69a128.jpg"]},{"id":22,"cat":"健康运动","name":"米家智能跳绳 2","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":2,"feat":"智能跟跳｜计数计时｜APP 数据统计","img":"022.jpg","url":"https://www.mi.com/shop/buy?product_id=21180","multi":false,"colors":["浅沙色","浅蓝色"],"colorImgs":["sku_f821b4250824fc5c.jpg","sku_b70d04b838194a52.jpg"]},{"id":23,"cat":"厨房小电","name":"米家随行便携榨汁杯2","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"40 秒速榨｜可碎冰刀头｜满电可榨 12 杯","img":"023.jpg","url":"https://www.mi.com/shop/buy?product_id=20318","multi":false,"colors":[],"colorImgs":[]},{"id":24,"cat":"数码影音","name":"小米无线鼠标 3 彩色舒适版","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":2,"feat":"多彩配色｜人体工学承托｜安静办公","img":"024.jpg","url":"https://www.mi.com/shop/buy?product_id=21938","multi":false,"colors":["粉色","黑色","白色","蓝色"],"colorImgs":["sku_92f39a5b76393bb3.jpg","sku_1560e4f8f8974f73.jpg","sku_203582403737db62.jpg","sku_3c11162bb0c7baab.jpg"]},{"id":25,"cat":"数码影音","name":"小米无线键鼠套装 3","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"轻薄无线｜全尺寸键盘｜即插即用","img":"025.jpg","url":"https://www.mi.com/shop/buy?product_id=21272","multi":false,"colors":["深空黑","素白灰"],"colorImgs":["sku_13aef023f9f5bf46.jpg","sku_602ff429d008f2b3.jpg"]},{"id":26,"cat":"数码影音","name":"Redmi 蓝牙音箱","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":2,"feat":"小体积大声量｜IP67 防护｜蓝牙 5.3","img":"026.jpg","url":"https://www.mi.com/shop/buy?product_id=20089","multi":false,"colors":["黑色","橙色","绿色"],"colorImgs":["sku_6b0738ffb41fd055.jpg","sku_9430703af09aacee.jpg","sku_059d3a7ff931514f.jpg"]},{"id":27,"cat":"数码影音","name":"小米自带线充电宝10000mAh口袋版","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":3,"feat":"自带充电线｜10000mAh｜口袋随行","img":"027.jpg","url":"https://www.mi.com/shop/buy?product_id=18499","multi":false,"colors":["浅咖色","灰蓝色"],"colorImgs":["sku_10c8305f54d04a8a.jpg","sku_e3e297c09f8f4c8f.jpg"]},{"id":28,"cat":"智能家居","name":"米家精修螺丝刀套装","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"铝合金外壳｜24 枚精密批头｜磁吸批头收纳","img":"028.jpg","url":"https://www.mi.com/shop/buy?product_id=6125","multi":false,"colors":[],"colorImgs":[]},{"id":29,"cat":"日用出行","name":"米家防蓝光眼镜","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"科学防蓝光｜视野清晰｜轻巧佩戴","img":"029.jpg","url":"https://www.mi.com/shop/buy?product_id=16107","multi":false,"colors":["黑色","金色"],"colorImgs":["sku_cf160b80d6c9a1ce.jpg","sku_de94eb361bf2ae44.jpg"]},{"id":30,"cat":"日用出行","name":"米家偏光太阳镜套镜","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"近视专属｜偏光护眼｜阻挡强光","img":"030.jpg","url":"https://www.mi.com/shop/buy?product_id=18335","multi":false,"colors":[],"colorImgs":[]},{"id":31,"cat":"日用出行","name":"米家多功能便携手电筒","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":2,"feat":"1000 流明主灯｜125g 轻巧随行｜IP65 30 小时续航","img":"031.jpg","url":"https://www.mi.com/shop/buy?product_id=20428","multi":false,"colors":["深锖色","砂金色"],"colorImgs":["sku_06f0a494d45eda47.jpg","sku_8c1a3cb0553c2fb8.jpg"]},{"id":32,"cat":"日用出行","name":"米家户外多功能灯","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":1,"feat":"便携小身形｜多面照明｜长续航","img":"032.jpg","url":"https://www.mi.com/shop/buy?product_id=21944","multi":false,"colors":[],"colorImgs":[]},{"id":33,"cat":"日用出行","name":"小米变焦支架自拍杆2","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"一键变焦｜支架自拍｜伸缩便携","img":"033.jpg","url":"https://www.mi.com/shop/buy?product_id=20888","multi":false,"colors":["砂金色","雅黑色"],"colorImgs":["sku_1443b00bf943dd4f.jpg","sku_edf86105c6033244.jpg"]},{"id":34,"cat":"日用出行","name":"米家保温壶 1.5L","price":99,"priceText":"￥99","range":"50-100","orig":109,"stars":2,"feat":"保温保冷｜一键按压出水｜1.5L","img":"034.jpg","url":"https://www.mi.com/shop/buy?product_id=20151","multi":false,"colors":[],"colorImgs":[]},{"id":35,"cat":"日用出行","name":"米家方框偏光太阳镜","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"潮流方框｜偏光镜片｜防紫外线","img":"035.jpg","url":"https://www.mi.com/shop/buy?product_id=20110","multi":false,"colors":["曜石黑","琥珀棕"],"colorImgs":["sku_53e225ad0e3b3e00.jpg","sku_81c661213c9ef4d7.jpg"]},{"id":36,"cat":"日用出行","name":"米家轻量通勤双肩包","price":99,"priceText":"￥99","range":"50-100","orig":129,"stars":1,"feat":"商务通勤｜轻量包身｜防泼水面料","img":"036.jpg","url":"https://www.mi.com/shop/buy?product_id=25171","multi":false,"colors":["黑色","灰色","米色"],"colorImgs":["sku_0730d349e1b3cf07.jpg","sku_2e9076011de1fec5.jpg","sku_6f7e59e32655258c.jpg"]},{"id":37,"cat":"智能家居","name":"米家自动香氛机2套装","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"间歇喷香｜植萃精油｜长效续航","img":"037.jpg","url":"https://www.mi.com/shop/buy?product_id=20280","multi":false,"colors":["白色","粉色"],"colorImgs":["sku_3f49cfefec031ea7.jpg","sku_f88cf5a90a596b99.jpg"]},{"id":38,"cat":"智能家居","name":"小米米家电子温湿度计Pro","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"电子墨水屏｜温湿度监测｜智能互联","img":"038.jpg","url":"https://www.mi.com/shop/buy?product_id=9542","multi":false,"colors":[],"colorImgs":[]},{"id":39,"cat":"智能家居","name":"米家多功能充电台灯","price":99,"priceText":"￥99","range":"50-100","orig":"—","stars":2,"feat":"三形态台灯｜充电长续航｜磁吸拿取","img":"039.jpg","url":"https://www.mi.com/shop/buy?product_id=18377","multi":false,"colors":[],"colorImgs":[]},{"id":40,"cat":"日用出行","name":"米家吸管杯","price":109,"priceText":"￥109","range":"100-150","orig":129,"stars":2,"feat":"1L大容量｜Tritan吸管｜车载杯架适配","img":"040.jpg","url":"https://www.mi.com/shop/buy?product_id=20551","multi":false,"colors":["金属灰","杏仁白","暮光紫","樱花粉","青柠绿"],"colorImgs":["sku_2d19c9b4c42cc19d.jpg","sku_6552bfdea24b42f3.jpg","sku_84ae570c71c2dc51.jpg","sku_51d614c18235f055.jpg","sku_233085d2e8908f36.jpg"]},{"id":41,"cat":"日用出行","name":"米家大肚保温杯","price":109,"priceText":"￥109","range":"100-150","orig":129,"stars":2,"feat":"1L大容量｜内置茶隔｜一盖两用","img":"041.jpg","url":"https://www.mi.com/shop/buy?product_id=20107","multi":false,"colors":["云雾白","橄榄绿"],"colorImgs":["sku_8bd1b878d79ad708.jpg","sku_54fbb2c0b3a744cc.jpg"]},{"id":42,"cat":"生活电器","name":"米家自动洗手机套装萌趣版","price":109,"priceText":"￥109","range":"100-150","orig":149,"stars":2,"feat":"萌趣外观｜20秒搓泡提醒｜充电一次用半年","img":"042.jpg","url":"https://www.mi.com/shop/buy?product_id=19756","multi":false,"colors":["薄荷蓝","蜜桃粉"],"colorImgs":["sku_8af4bff117579cc3.jpg","sku_90aab61613795c08.jpg"]},{"id":43,"cat":"厨房小电","name":"米家电水壶3","price":109,"priceText":"￥109","range":"100-150","orig":"—","stars":2,"feat":"316L 不锈钢内胆｜一体无缝内胆｜防烫壶身","img":"043.jpg","url":"https://www.mi.com/shop/buy?product_id=21269","multi":false,"colors":[],"colorImgs":[]},{"id":44,"cat":"日用出行","name":"米家磁吸茶仓杯","price":119,"priceText":"￥119","range":"100-150","orig":"—","stars":2,"feat":"独立磁吸茶仓｜茶水分离｜便携随行","img":"044.jpg","url":"https://www.mi.com/shop/buy?product_id=21915","multi":false,"colors":["白色","黑色"],"colorImgs":["sku_f253d1a971d6f377.jpg","sku_5f81846d801f30da.jpg"]},{"id":45,"cat":"数码影音","name":"小米自带线充电宝 10000 33W","price":119,"priceText":"￥119","range":"100-150","orig":129,"stars":3,"feat":"10000mAh 容量｜自带线 33W 快充｜小巧随身","img":"045.jpg","url":"https://www.mi.com/shop/buy?product_id=20395","multi":false,"colors":["深空蓝","浅咖色"],"colorImgs":["sku_7ae8b5ab58ee7867.jpg","sku_35cd2b81a2701b43.jpg"]},{"id":46,"cat":"数码影音","name":"小米自带线充电宝20000 22.5W","price":119,"priceText":"￥119","range":"100-150","orig":159,"stars":3,"feat":"20000mAh 大容量｜22.5W 快充｜自带充电线","img":"046.jpg","url":"https://www.mi.com/shop/buy?product_id=20867","multi":false,"colors":["深灰色","浅灰色"],"colorImgs":["sku_3b76e9677f1948dd.jpg","sku_c49f3fa0879aaf78.jpg"]},{"id":47,"cat":"生活电器","name":"米家龙头净水器2","price":119,"priceText":"￥119","range":"100-150","orig":149,"stars":2,"feat":"5重复合过滤｜可清洗陶瓷滤芯｜3步轻松快装","img":"047.jpg","url":"https://www.mi.com/shop/buy?product_id=19857","multi":false,"colors":[],"colorImgs":[]},{"id":48,"cat":"个护电器","name":"米家电动剃须刀S101云纹刀网版","price":119,"priceText":"￥119","range":"100-150","orig":149,"stars":1,"feat":"环抱锁须结构｜云纹刀网｜剃须面积提升 43%","img":"048.jpg","url":"https://www.mi.com/shop/buy?product_id=25407","multi":false,"colors":["暮光蓝","岩砂灰"],"colorImgs":["sku_2d7562ada146477d.jpg","sku_9552686625691418.jpg"]},{"id":49,"cat":"生活电器","name":"米家手持挂烫机 2","price":119,"priceText":"￥119","range":"100-150","orig":149,"stars":2,"feat":"可折叠易收纳｜26秒速出蒸汽｜顺滑除皱不伤衣","img":"049.jpg","url":"https://www.mi.com/shop/buy?product_id=19689","multi":false,"colors":[],"colorImgs":[]},{"id":50,"cat":"日用出行","name":"米家保温杯Ti 2","price":129,"priceText":"月光银 350mL ￥129\n深空灰 350mL ￥129\n月光银 480mL ￥179\n深空灰 480mL ￥179","range":"100-150","orig":149,"stars":3,"feat":"480mL大容量｜纯钛内胆｜真空保温","img":"050.jpg","url":"https://www.mi.com/shop/buy?product_id=19651","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"月光银 350mL","price":129,"img":"sku_238b6303f00c9bd3.jpg","orig":149},{"label":"深空灰 350mL","price":129,"img":"sku_479153936a2806db.jpg","orig":149},{"label":"月光银 480mL","price":179,"img":"sku_b66569d0f24fdfa9.jpg","orig":199},{"label":"深空灰 480mL","price":179,"img":"sku_1d807f8a4b68013f.jpg","orig":199}]},{"id":51,"cat":"生活电器","name":"米家加湿器 3","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":2,"feat":"每小时 350mL 加湿｜4.5L 大容量水箱｜99.9% 银离子抗菌","img":"051.jpg","url":"https://www.mi.com/shop/buy?product_id=21683","multi":false,"colors":[],"colorImgs":[]},{"id":52,"cat":"生活电器","name":"米家桌面暖风机","price":129,"priceText":"￥129","range":"100-150","orig":"—","stars":3,"feat":"PTC 即开即热｜广角柔风｜小巧机身","img":"052.jpg","url":"https://www.mi.com/shop/buy?product_id=12843","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":1},{"id":53,"cat":"智能家居","name":"米家电动直柄螺丝刀","price":129,"priceText":"￥129","range":"100-150","orig":159,"stars":1,"feat":"电动/手动双模式｜多种长短批头｜磁吸收纳","img":"053.jpg","url":"https://www.mi.com/shop/buy?product_id=24828","multi":false,"colors":[],"colorImgs":[]},{"id":54,"cat":"数码影音","name":"小米对讲机3 畅聊版","price":129,"priceText":"￥129","range":"100-150","orig":"—","stars":1,"feat":"快速对频｜高清对讲｜轻巧便携","img":"054.jpg","url":"https://www.mi.com/shop/buy?product_id=21056","multi":false,"colors":[],"colorImgs":[]},{"id":55,"cat":"智能家居","name":"小米67W桌面快充插座","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":2,"feat":"67W 高效快充｜黑白双色简约百搭｜小巧省桌面","img":"055.jpg","url":"https://www.mi.com/shop/buy?product_id=20287","multi":false,"colors":["黑","白"],"colorImgs":["sku_d3079cab482338b0.jpg","sku_f9aacf15c0c14135.jpg"]},{"id":56,"cat":"智能家居","name":"米家夜灯4 （2只装）","price":129,"priceText":"￥129","range":"100-150","orig":158,"stars":2,"feat":"雷达精准感应｜8个月长续航｜柔光更舒适","img":"056.jpg","url":"https://www.mi.com/shop/buy?product_id=25438","multi":false,"colors":[],"colorImgs":[]},{"id":57,"cat":"智能家居","name":"米家智能温湿度计3 Pro","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":1,"feat":"大屏信息显示｜环境舒适提醒｜高精度传感","img":"057.jpg","url":"https://www.mi.com/shop/buy?product_id=25511","multi":false,"colors":[],"colorImgs":[]},{"id":58,"cat":"个护电器","name":"米家理发器2","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":2,"feat":"陶瓷动刀｜智能防夹发系统｜智能数码显示","img":"058.jpg","url":"https://www.mi.com/shop/buy?product_id=19056","multi":false,"colors":[],"colorImgs":[]},{"id":59,"cat":"个护电器","name":"米家声波扫振电动牙刷","price":129,"priceText":"￥129","range":"100-150","orig":199,"stars":2,"feat":"大角度扫振｜漏刷提醒｜缓震刷头","img":"059.jpg","url":"https://www.mi.com/shop/buy?product_id=20448","multi":false,"colors":["白色","蓝色","粉色"],"colorImgs":["sku_254a69a535b5836b.jpg","sku_5bc7b9907c6ca3fb.jpg","sku_a60b8d763390e44b.jpg"]},{"id":60,"cat":"数码影音","name":"REDMI Buds 8 青春版","price":129,"priceText":"￥129","range":"100-150","orig":"—","stars":2,"feat":"42dB 深度主动降噪｜12.4mm 超大镀钛单元｜支持小米澎湃智联","img":"060.jpg","url":"https://www.mi.com/shop/buy?product_id=23260","multi":false,"colors":["迷雾黑","云棉白","海浪蓝"],"colorImgs":["sku_22716fcacf776fb2.jpg","sku_72a661709e1ee09f.jpg","sku_4137bc6cf969e258.jpg"]},{"id":61,"cat":"日用出行","name":"米家斜挎包","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":1,"feat":"轻量包身｜简约百搭｜斜挎随行","img":"061.jpg","url":"https://www.mi.com/shop/buy?product_id=21147","multi":false,"colors":["炭黑","泥岩灰","霜白"],"colorImgs":["sku_b293e5b3f84fe33d.jpg","sku_8606f025f4f56aaf.jpg","sku_47fe892a2e21cbd3.jpg"]},{"id":62,"cat":"数码影音","name":"小米小爱音箱Play 增强版","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":3,"feat":"红外遥控传统家电｜LED 时钟显示｜自适应亮度","img":"062.jpg","url":"https://www.mi.com/shop/buy?product_id=14596","multi":false,"colors":[],"colorImgs":[]},{"id":63,"cat":"个护电器","name":"米家电动鼻毛修剪器Pro","price":129,"priceText":"￥129","range":"100-150","orig":149,"stars":1,"feat":"11° 斜刃精剪｜高速马达｜低噪运行","img":"063.jpg","url":"https://www.mi.com/shop/buy?product_id=24906","multi":false,"colors":[],"colorImgs":[]},{"id":64,"cat":"个护电器","name":"米家电动剃须刀S301 云纹刀网版","price":139,"priceText":"￥139","range":"100-150","orig":199,"stars":1,"feat":"双环云纹刀网｜浮动贴面刀头｜舒适剃须","img":"064.jpg","url":"https://www.mi.com/shop/buy?product_id=25721","multi":false,"colors":[],"colorImgs":[]},{"id":65,"cat":"智能家居","name":"米家智能香氛机套装","price":139,"priceText":"￥139","range":"100-150","orig":169,"stars":2,"feat":"智能扩香浓度｜支持小米澎湃智联｜微波移动侦测技术","img":"065.jpg","url":"https://www.mi.com/shop/buy?product_id=20564","multi":false,"colors":[],"colorImgs":[]},{"id":66,"cat":"健康运动","name":"米家体脂秤 4 Pro","price":149,"priceText":"￥149","range":"100-150","orig":199,"stars":2,"feat":"Type-C 充电｜25 项身体数据｜支持抱宠称重","img":"066.jpg","url":"https://www.mi.com/shop/buy?product_id=25616","multi":false,"colors":[],"colorImgs":[]},{"id":67,"cat":"日用出行","name":"米家便携电热杯2","price":149,"priceText":"￥149","range":"100-150","orig":"—","stars":2,"feat":"关盖烧水｜通电多段保温｜母婴级不锈钢内胆","img":"067.jpg","url":"https://www.mi.com/shop/buy?product_id=19192","multi":false,"colors":["白色","藏蓝色"],"colorImgs":["sku_b061d35ddaf136c5.jpg","sku_8c7a3a534938e0d5.jpg"]},{"id":68,"cat":"数码影音","name":"小米充电宝 自带线 快充版 20000 33W","price":149,"priceText":"￥149","range":"100-150","orig":159,"stars":3,"feat":"20000mAh 大容量｜双向疾速快充｜自带线设计","img":"068.jpg","url":"https://www.mi.com/shop/buy?product_id=22179","multi":false,"colors":["浅灰色","深灰色"],"colorImgs":["sku_36fbc37d7dad3d7d.jpg","sku_d305835cf67f629c.jpg"]},{"id":69,"cat":"厨房小电","name":"米家养生壶2","price":149,"priceText":"￥149","range":"100-150","orig":159,"stars":1,"feat":"0 胶水设计｜316L 发热盘｜316L 茶漏","img":"069.jpg","url":"https://www.mi.com/shop/buy?product_id=24996","multi":false,"colors":[],"colorImgs":[]},{"id":70,"cat":"数码影音","name":"小米变焦落地自拍杆 探索黑","price":149,"priceText":"￥149","range":"100-150","orig":"—","stars":2,"feat":"落地自拍支架｜远程变焦｜稳固底座","img":"070.jpg","url":"https://www.mi.com/shop/buy?product_id=20290","multi":false,"colors":[],"colorImgs":[]},{"id":71,"cat":"个护电器","name":"米家声波电动牙刷T302 缓震版","price":149,"priceText":"￥149","range":"100-150","orig":199,"stars":1,"feat":"缓震护龈刷头｜无线充电｜长效续航","img":"071.jpg","url":"https://www.mi.com/shop/buy?product_id=25646","multi":false,"colors":["银灰色","霜紫色"],"colorImgs":["sku_d30540ce06bedcf7.jpg","sku_57b5d8da0d28dbb3.jpg"]},{"id":72,"cat":"厨房小电","name":"米家恒温电水壶3","price":149,"priceText":"￥149","range":"100-150","orig":199,"stars":2,"feat":"母婴级316L不锈钢内胆｜5挡位调温｜24H长效保温","img":"072.jpg","url":"https://www.mi.com/shop/buy?product_id=21465","multi":false,"colors":[],"colorImgs":[]},{"id":73,"cat":"数码影音","name":"小米无线键鼠套装 舒适版","price":149,"priceText":"￥149","range":"100-150","orig":"—","stars":2,"feat":"2.4GHz无线接收器｜波浪键位贴合手指｜分离式手托","img":"073.jpg","url":"https://www.mi.com/shop/buy?product_id=21630","multi":false,"colors":["素白灰","深空黑"],"colorImgs":["sku_88d6abc34e8222e8.jpg","sku_538fde1cfaa87b91.jpg"]},{"id":74,"cat":"数码影音","name":"小米鼠标 X1","price":149,"priceText":"￥149","range":"100-150","orig":299,"stars":1,"feat":"轻量机身｜高精度传感器｜多档 DPI 可调","img":"074.jpg","url":"https://www.mi.com/shop/buy?product_id=20443","multi":false,"colors":["白雾","黑墨"],"colorImgs":["sku_4cc6a0bf72a0e761.jpg","sku_f6f17d9b79a981a7.jpg"]},{"id":75,"cat":"厨房小电","name":"米家多功能电煮锅 1.5L","price":149,"priceText":"￥149","range":"100-150","orig":169,"stars":2,"feat":"一锅多用｜5档火力｜双层水性不粘涂层","img":"075.jpg","url":"https://www.mi.com/shop/buy?product_id=20323","multi":false,"colors":[],"colorImgs":[]},{"id":76,"cat":"数码影音","name":"Xiaomi 蓝牙音箱 磁吸版","price":149,"priceText":"￥149","range":"100-150","orig":199,"stars":1,"feat":"磁吸支架二合一｜便携音箱｜蓝牙连接","img":"076.jpg","url":"https://www.mi.com/shop/buy?product_id=25174","multi":false,"colors":["深灰色","浅咖色"],"colorImgs":["sku_c3a33d5ddf415cb1.jpg","sku_f5517cddbee689e5.jpg"]},{"id":77,"cat":"数码影音","name":"小米磁吸自带线充电宝10000 33W","price":149,"priceText":"￥149","range":"100-150","orig":199,"stars":3,"feat":"磁吸无线充｜自带充电线｜10000mAh","img":"077.jpg","url":"https://www.mi.com/shop/buy?product_id=20878","multi":false,"colors":["蓝色","灰色","白色","粉色"],"colorImgs":["sku_e2e9b384040180f6.jpg","sku_880b0eaf85c87076.jpg","sku_3a65d577648e749f.jpg","sku_f5807112d5c35b90.jpg"]},{"id":78,"cat":"个护电器","name":"米家扫振电动牙刷 2","price":149,"priceText":"￥149","range":"100-150","orig":199,"stars":1,"feat":"大角度扫振｜4 区防漏刷提醒｜长效续航","img":"078.jpg","url":"https://www.mi.com/shop/buy?product_id=25900","multi":false,"colors":["白色","粉色","蓝色","绿色"],"colorImgs":["sku_17db078ebfbd7448.jpg","sku_a14d4f11cc8d8d76.jpg","sku_5a29f26df50181c9.jpg","sku_601edbd7f5ba24a8.jpg"]},{"id":79,"cat":"厨房小电","name":"米家电饭煲N1 3/4L 节能版","price":159,"priceText":"3L ￥159\n4L ￥189","range":"150-200","orig":179,"stars":3,"feat":"九段烹饪曲线｜4A 级好米饭｜3L/4L 双容量","img":"079.jpg","url":"https://www.mi.com/shop/buy?product_id=21126","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"3L","price":159,"img":"sku_c6926b6003ead7ea.jpg"},{"label":"4L","price":189,"img":"sku_59225884d74ba588.jpg"}],"hot":true,"hotGroup":"star","hotOrder":4},{"id":80,"cat":"数码影音","name":"小米充电宝 自带线 20000 67W","price":169,"priceText":"￥169","range":"150-200","orig":199,"stars":3,"feat":"20000mAh｜67W 双向快充｜自带线","img":"080.jpg","url":"https://www.mi.com/shop/buy?product_id=21895","multi":false,"colors":["浅咖色","浅蓝色"],"colorImgs":["sku_b06d003eee798b1c.jpg","sku_8a5449ecb658af0b.jpg"]},{"id":81,"cat":"数码影音","name":"小米自带线充电宝10000 口袋版","price":169,"priceText":"￥169","range":"150-200","orig":"—","stars":2,"feat":"自带充电线｜10000mAh｜小巧随身","img":"081.jpg","url":"https://www.mi.com/shop/buy?product_id=25745","multi":false,"colors":["浅咖色","灰蓝色"],"colorImgs":["sku_da3546799308a7d3.jpg","sku_f6d3239cf7c058c3.jpg"],"ver":"2026新国标款"},{"id":82,"cat":"日用出行","name":"米家多功能手电筒","price":169,"priceText":"￥169","range":"150-200","orig":199,"stars":2,"feat":"破窗器 + 安全带割刀｜240m 远射｜无级变焦 + 侧灯","img":"082.jpg","url":"https://www.mi.com/shop/buy?product_id=16638","multi":false,"colors":[],"colorImgs":[]},{"id":83,"cat":"日用出行","name":"米家简约商务双肩包","price":169,"priceText":"￥169","range":"150-200","orig":199,"stars":1,"feat":"独立电脑仓｜大容量生活仓｜人体工学肩带","img":"083.jpg","url":"https://www.mi.com/shop/buy?product_id=24842","multi":false,"colors":["浅灰","炭黑","米色"],"colorImgs":["sku_1bc9a0ef0848b296.jpg","sku_af31ea3760d35075.jpg","sku_02b546bc9c776323.jpg"]},{"id":84,"cat":"智能家居","name":"米家电动精修螺丝刀","price":169,"priceText":"￥169","range":"150-200","orig":"—","stars":2,"feat":"两档可调扭矩｜24 枚 S2 钢批头｜磁吸收纳批头盒","img":"084.jpg","url":"https://www.mi.com/shop/buy?product_id=12636","multi":false,"colors":[],"colorImgs":[]},{"id":85,"cat":"智能家居","name":"米家电动螺丝刀","price":169,"priceText":"￥169","range":"150-200","orig":199,"stars":2,"feat":"5N·m 大扭矩｜2000mAh 大电池｜12 枚 S2 钢批头","img":"085.jpg","url":"https://www.mi.com/shop/buy?product_id=10252","multi":false,"colors":[],"colorImgs":[]},{"id":86,"cat":"健康运动","name":"米家体脂秤S400 Pro","price":179,"priceText":"￥179","range":"150-200","orig":249,"stars":2,"feat":"3.5 英寸 TFT 彩屏｜25 项身体数据｜DEXA 高相关性","img":"086.jpg","url":"https://www.mi.com/shop/buy?product_id=20409","multi":false,"colors":[],"colorImgs":[]},{"id":87,"cat":"个护电器","name":"米家电动剃须刀S200","price":179,"priceText":"￥179","range":"150-200","orig":249,"stars":3,"feat":"智能感应启动｜双环弧面刀网｜小巧便携","img":"087.jpg","url":"https://www.mi.com/shop/buy?product_id=19785","multi":false,"colors":["月岩灰","柔光白","冰川银"],"colorImgs":["sku_8856868b8542177b.jpg","sku_48d611cc35ec3b6a.jpg","sku_528e25605ba7b5dc.jpg"]},{"id":88,"cat":"个护电器","name":"米家电动剃须刀 陨石灰","price":189,"priceText":"￥189","range":"150-200","orig":249,"stars":2,"feat":"双环弧面波纹刀网｜贴面浮动刀头｜舒适切剃","img":"088.jpg","url":"https://www.mi.com/shop/buy?product_id=25082","multi":false,"colors":["陨石灰","天际蓝","冰川银"],"colorImgs":["sku_b9e732b602f4f0bf.jpg","sku_693d14af2fd77fc9.jpg","sku_bc0c25b5c8dbf215.jpg"]},{"id":89,"cat":"厨房小电","name":"米家空气炸锅N1 5L","price":199,"priceText":"￥199","range":"150-200","orig":249,"stars":2,"feat":"烹饪可视化｜烹饪免翻面｜5L 大容量","img":"089.jpg","url":"https://www.mi.com/shop/buy?product_id=20071","multi":false,"colors":[],"colorImgs":[]},{"id":90,"cat":"日用出行","name":"米家超薄折叠偏光太阳镜","price":199,"priceText":"￥199","range":"150-200","orig":249,"stars":1,"feat":"超薄折叠设计｜偏光镜片｜轻松收纳","img":"090.jpg","url":"https://www.mi.com/shop/buy?product_id=21323","multi":false,"colors":["方框","飞行员"],"colorImgs":["sku_e3cb0132a4a646c3.jpg","sku_8d9fae412e0e4df1.jpg"]},{"id":91,"cat":"健康运动","name":"米家智能按摩眼罩","price":199,"priceText":"￥199","range":"150-200","orig":249,"stars":2,"feat":"立体遮光｜SPA 级温感热敷｜分区舒适按摩","img":"091.jpg","url":"https://www.mi.com/shop/buy?product_id=21319","multi":false,"colors":[],"colorImgs":[]},{"id":92,"cat":"生活电器","name":"米家智能除菌加湿器 2","price":199,"priceText":"￥199","range":"150-200","orig":"—","stars":2,"feat":"每小时 350mL 加湿｜UV-C 深度杀菌｜隐藏式香薰盒","img":"092.jpg","url":"https://www.mi.com/shop/buy?product_id=16401","multi":false,"colors":[],"colorImgs":[]},{"id":93,"cat":"个护电器","name":"米家扫振电动牙刷 2 Pro","price":199,"priceText":"￥199","range":"150-200","orig":249,"stars":1,"feat":"分面扫振｜弹性缓震｜智能可视","img":"093.jpg","url":"https://www.mi.com/shop/buy?product_id=25894","multi":false,"colors":["白色","紫色","蓝色","绿色"],"colorImgs":["sku_a5828a389042cdec.jpg","sku_6ed36ce0cc905230.jpg","sku_733db0f39f53130b.jpg","sku_cb25aca89fee04bc.jpg"]},{"id":94,"cat":"数码影音","name":"REDMI Buds 8S","price":199,"priceText":"￥199","range":"150-200","orig":209,"stars":3,"feat":"半入耳舒适降噪｜11mm 高性能动圈单元｜小米澎湃智联","img":"094.jpg","url":"https://www.mi.com/shop/buy?product_id=25431","multi":false,"colors":["暮黑","脂白","苔绿"],"colorImgs":["sku_a0cef77dcbde6af8.jpg","sku_ffb7a91603308721.jpg","sku_e23820f78df7c30b.jpg"],"hot":true,"hotGroup":"star","hotOrder":2},{"id":95,"cat":"智能家居","name":"米家智能香氛机套装 植萃系列（升级款）","price":199,"priceText":"￥199","range":"150-200","orig":299,"stars":1,"feat":"植萃香氛｜智能扩香｜三款植萃香型","img":"095.jpg","url":"https://www.mi.com/shop/buy?product_id=24848","multi":false,"colors":["风铃草香型","薰衣草香型","红茶型"],"colorImgs":["sku_153decc4187cf488.jpg","sku_ba8a303526b4bb0d.jpg","sku_5474c6c56afa9ea6.jpg"]},{"id":96,"cat":"健康运动","name":"米家智能血压计","price":199,"priceText":"￥199","range":"150-200","orig":269,"stars":2,"feat":"免绑袖带测量｜大屏背光显示｜智能互联","img":"096.jpg","url":"https://www.mi.com/shop/buy?product_id=18186","multi":false,"colors":[],"colorImgs":[]},{"id":97,"cat":"个护电器","name":"米家高速吹风机 H501","price":199,"priceText":"暖山白 ￥199\n森野绿 ￥199\n初晴紫 ￥199\n云漫白 ￥199\n雾茶灰 ￥199\n白金礼盒 ￥249","range":"150-200","orig":299,"stars":3,"feat":"2分钟快速干发｜多重声学降噪优化｜345g轻量机身","img":"097.jpg","url":"https://www.mi.com/shop/buy?product_id=18520","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"暖山白","price":199,"img":"sku_069d4a45d11128b6.jpg"},{"label":"森野绿","price":199,"img":"sku_603c0a81f1ccc790.jpg"},{"label":"初晴紫","price":199,"img":"sku_d367e2ee77b4152d.jpg"},{"label":"云漫白","price":199,"img":"sku_a836230b96f104e6.jpg"},{"label":"雾茶灰","price":199,"img":"sku_7a3581d9ad1f09e7.jpg"},{"label":"白金礼盒","price":249,"img":"sku_b362e481d3acbcf4.jpg"}]},{"id":98,"cat":"数码影音","name":"Redmi 电脑音箱","price":199,"priceText":"￥199","range":"150-200","orig":239,"stars":2,"feat":"四单元立体声｜金耳朵音质认证｜RGB 氛围灯","img":"098.jpg","url":"https://www.mi.com/shop/buy?product_id=19495","multi":false,"colors":[],"colorImgs":[]},{"id":99,"cat":"健康运动","name":"米家智能健腹轮","price":199,"priceText":"￥199","range":"150-200","orig":249,"stars":2,"feat":"智能计数｜APP 跟练｜高效练腹","img":"099.jpg","url":"https://www.mi.com/shop/buy?product_id=20847","multi":false,"colors":[],"colorImgs":[]},{"id":100,"cat":"个护电器","name":"米家高速吹风机 Mini","price":199,"priceText":"￥199","range":"150-200","orig":299,"stars":1,"feat":"轻量 Mini 机身｜高速干发｜便携随行","img":"100.jpg","url":"https://www.mi.com/shop/buy?product_id=25789","multi":false,"colors":["米白色","紫色","粉色"],"colorImgs":["sku_c67a923dd8a117f9.jpg","sku_d4279a9a626521b5.jpg","sku_4f79e91717afad3b.jpg"]},{"id":101,"cat":"生活电器","name":"米家暖风机","price":199,"priceText":"￥199","range":"150-200","orig":249,"stars":3,"feat":"2000W 即开即热｜70° 广角送风｜多重安全防护","img":"101.jpg","url":"https://www.mi.com/shop/buy?product_id=19145","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":2},{"id":102,"cat":"生活电器","name":"米家智能电热毯 单人款","price":199,"priceText":"￥199","range":"150-200","orig":239,"stars":3,"feat":"智能温控｜暖而不燥｜1.8×0.8m 单人款","img":"102.jpg","url":"https://www.mi.com/shop/buy?product_id=22150","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":6},{"id":103,"cat":"健康运动","name":"米家筋膜枪3 迷你版","price":219,"priceText":"￥219","range":"200-250","orig":299,"stars":2,"feat":"迷你机身｜多档力度调节｜低噪运行","img":"103.jpg","url":"https://www.mi.com/shop/buy?product_id=20974","multi":false,"colors":["浅沙色","深空灰","浅蓝色"],"colorImgs":["sku_f87b813490dc264e.jpg","sku_8d00a82cfcf8002e.jpg","sku_52a7f31c79d2b4d6.jpg"]},{"id":104,"cat":"生活电器","name":"米家石墨烯暖风机 C","price":219,"priceText":"￥219","range":"200-250","orig":249,"stars":3,"feat":"3秒速热｜台面、地面皆可用｜简单易操作","img":"104.jpg","url":"https://www.mi.com/shop/buy?product_id=25331","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":3},{"id":105,"cat":"生活电器","name":"米家车载吸尘器 便携版","price":224,"priceText":"￥224","range":"200-250","orig":269,"stars":3,"feat":"20000Pa大吸力｜灵活折叠｜40分钟持久续航","img":"105.jpg","url":"https://www.mi.com/shop/buy?product_id=25603","multi":false,"colors":[],"colorImgs":[]},{"id":106,"cat":"个护电器","name":"米家便携式冲牙器F400","price":229,"priceText":"￥229","range":"200-250","orig":299,"stars":2,"feat":"云感伞射冲牙技术｜4挡冲牙模式｜小冲瓶大容量","img":"106.jpg","url":"https://www.mi.com/shop/buy?product_id=19782","multi":false,"colors":["白色","薄荷绿","珊瑚粉"],"colorImgs":["sku_a2be491b1a4012ba.jpg","sku_c85085631acb06e2.jpg","sku_205b20e06f9e9536.jpg"]},{"id":107,"cat":"个护电器","name":"米家声波扫振电动牙刷Pro 爱意礼盒","price":229,"priceText":"￥229","range":"200-250","orig":299,"stars":1,"feat":"智能模式｜漏刷提醒｜缓震刷头","img":"107.jpg","url":"https://www.mi.com/shop/buy?product_id=21072","multi":false,"colors":[],"colorImgs":[]},{"id":108,"cat":"数码影音","name":"Xiaomi 智能音箱","price":229,"priceText":"￥229","range":"200-250","orig":249,"stars":2,"feat":"超级小爱语音｜智能家居控制｜自然对话","img":"108.jpg","url":"https://www.mi.com/shop/buy?product_id=21205","multi":false,"colors":["云灰","沧蓝","醇红","麦黄","松绿","霜白色"],"colorImgs":["sku_767152e16a9a4554.jpg","sku_c1b045fec9e2c6ec.jpg","sku_818409c038c5ed11.jpg","sku_7683a465be229127.jpg","sku_efa18555e11655bd.jpg","sku_a051fc8bc2a9e8c4.jpg"]},{"id":109,"cat":"生活电器","name":"米家即热饮水机S1","price":229,"priceText":"￥229","range":"200-250","orig":249,"stars":3,"feat":"精瓷加热技术｜无硅胶无异味｜真正精准控温","img":"109.jpg","url":"https://www.mi.com/shop/buy?product_id=19507","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":7},{"id":110,"cat":"数码影音","name":"REDMI 头戴降噪耳机","price":235,"priceText":"￥235","range":"200-250","orig":269,"stars":2,"feat":"40mm 超大镀钛动圈｜深度主动降噪｜支持小米澎湃智联","img":"110.jpg","url":"https://www.mi.com/shop/buy?product_id=24645","multi":false,"colors":["爵士蓝","摇滚黑","交响白"],"colorImgs":["sku_a65d0642c017a44a.jpg","sku_e8e557fce968d408.jpg","sku_6f7cbc8d0d554f9f.jpg"]},{"id":111,"cat":"数码影音","name":"小米充电宝 磁吸自带线 10000 45W","price":249,"priceText":"￥249","range":"200-250","orig":"—","stars":2,"feat":"10000mAh｜45W 快充｜磁吸自带线","img":"111.jpg","url":"https://www.mi.com/shop/buy?product_id=25714","multi":false,"colors":["深灰","蓝色","白色","粉色"],"colorImgs":["sku_5fd1b2ad5cd61458.jpg","sku_cae756bcfd58d005.jpg","sku_eb4d12c61abe9e69.jpg","sku_5eca114c62c704cd.jpg"],"ver":"2026新国标款"},{"id":112,"cat":"智能家居","name":"小米智能摄像机 4 4K","price":249,"priceText":"￥249","range":"200-250","orig":"—","stars":3,"feat":"800万高清像素｜宠物、哭声检测｜支持人形追踪","img":"112.jpg","url":"https://www.mi.com/shop/buy?product_id=21165","multi":false,"colors":[],"colorImgs":[]},{"id":113,"cat":"生活电器","name":"米家除螨仪 3","price":249,"priceText":"￥249","range":"200-250","orig":299,"stars":1,"feat":"双杯尘气分离｜大吸力吸尘｜高频拍打除螨","img":"113.jpg","url":"https://www.mi.com/shop/buy?product_id=25717","multi":false,"colors":[],"colorImgs":[]},{"id":114,"cat":"数码影音","name":"Xiaomi 随身蓝牙音箱","price":249,"priceText":"￥249","range":"200-250","orig":299,"stars":2,"feat":"超薄金属机身｜三单元声学配置｜内置存储离线播放","img":"114.jpg","url":"https://www.mi.com/shop/buy?product_id=21957","multi":false,"colors":[],"colorImgs":[]},{"id":115,"cat":"生活电器","name":"米家便携即热饮水机","price":249,"priceText":"￥249","range":"200-250","orig":299,"stars":3,"feat":"小巧机身｜折叠出水口｜精瓷加热 3s 即热","img":"115.jpg","url":"https://www.mi.com/shop/buy?product_id=20644","multi":false,"colors":["绿色","白色"],"colorImgs":["sku_242a8007887f7070.jpg","sku_68188c81839e9032.jpg"],"hot":true,"hotGroup":"winter","hotOrder":8},{"id":116,"cat":"厨房小电","name":"米家快煮电饭煲3L/4L","price":249,"priceText":"白色-3L ￥249\n白色-4L ￥269","range":"200-250","orig":279,"stars":3,"feat":"25 分钟超快煮｜厚质不粘内胆｜3L/4L 容量","img":"116.jpg","url":"https://www.mi.com/shop/buy?product_id=18345","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"白色-3L","price":249,"img":"sku_e3b59ff7a3bb876d.jpg"},{"label":"白色-4L","price":269,"img":"sku_e3b59ff7a3bb876d.jpg"}],"hot":true,"hotGroup":"star","hotOrder":5},{"id":117,"cat":"厨房小电","name":"米家多功能电火锅6L","price":269,"priceText":"￥269","range":"250-300","orig":329,"stars":2,"feat":"6L 大容量｜大火力加热｜多档火力调节","img":"117.jpg","url":"https://www.mi.com/shop/buy?product_id=20547","multi":false,"colors":[],"colorImgs":[]},{"id":118,"cat":"数码影音","name":"小米对讲机2S","price":269,"priceText":"￥269","range":"250-300","orig":299,"stars":2,"feat":"1.77 英寸彩屏｜120 小时长待机｜清晰语音对讲","img":"118.jpg","url":"https://www.mi.com/shop/buy?product_id=18172","multi":false,"colors":[],"colorImgs":[]},{"id":119,"cat":"厨房小电","name":"米家空气炸锅S1 6L","price":269,"priceText":"￥269","range":"250-300","orig":299,"stars":2,"feat":"烹饪可视｜免翻面｜光波速烤","img":"119.jpg","url":"https://www.mi.com/shop/buy?product_id=20293","multi":false,"colors":[],"colorImgs":[]},{"id":120,"cat":"数码影音","name":"REDMI 电脑音箱 2 Pro","price":269,"priceText":"￥269","range":"250-300","orig":369,"stars":1,"feat":"四单元立体声｜53° 天空音场架构｜五种 EQ 场景音效","img":"120.jpg","url":"https://www.mi.com/shop/buy?product_id=21868","multi":false,"colors":["石墨黑","金属银"],"colorImgs":["sku_0b5183c669955605.jpg","sku_b6fd96e8d7e78f45.jpg"]},{"id":121,"cat":"数码影音","name":"小米充电宝 20000 165W","price":269,"priceText":"￥269","range":"250-300","orig":299,"stars":2,"feat":"165W 高功率快充｜20000mAh 容量｜多口组合输出","img":"121.jpg","url":"https://www.mi.com/shop/buy?product_id=22272","multi":false,"colors":[],"colorImgs":[]},{"id":122,"cat":"数码影音","name":"小米充电宝 自带线 20000 67W","price":269,"priceText":"￥269","range":"250-300","orig":299,"stars":2,"feat":"20000mAh｜67W 双向快充｜自带线","img":"122.jpg","url":"https://www.mi.com/shop/buy?product_id=25211","multi":false,"colors":["浅咖色","浅蓝色"],"colorImgs":["sku_ac089a46a20b329e.jpg","sku_32a9276cb8d9ca76.jpg"],"ver":"2026新国标款"},{"id":123,"cat":"健康运动","name":"米家智能颈枕按摩仪","price":279,"priceText":"￥279","range":"250-300","orig":369,"stars":2,"feat":"U 型颈枕 0.83kg｜充插两用 3 档｜仿人手揉捏热敷","img":"123.jpg","url":"https://www.mi.com/shop/buy?product_id=21937","multi":false,"colors":[],"colorImgs":[]},{"id":124,"cat":"生活电器","name":"米家智能桌面鱼缸","price":279,"priceText":"￥279","range":"250-300","orig":299,"stars":1,"feat":"精巧机身易摆放｜拆箱即用一键排水｜APP 远程喂食","img":"124.jpg","url":"https://www.mi.com/shop/buy?product_id=20862","multi":false,"colors":["深空灰","陶瓷白"],"colorImgs":["sku_116dfaf52404ffde.jpg","sku_d607d95be5f83ab7.jpg"]},{"id":125,"cat":"厨房小电","name":"米家电磁炉2","price":279,"priceText":"￥279","range":"250-300","orig":299,"stars":2,"feat":"2100W 双环爆炒｜99 挡火力调节｜低功率持续加热","img":"125.jpg","url":"https://www.mi.com/shop/buy?product_id=14905","multi":false,"colors":[],"colorImgs":[]},{"id":126,"cat":"生活电器","name":"米家直流变频台式循环扇","price":279,"priceText":"￥279","range":"250-300","orig":349,"stars":2,"feat":"支持Type-C移动供电｜智能立体送风｜3分钟循环整屋","img":"126.jpg","url":"https://www.mi.com/shop/buy?product_id=21039","multi":false,"colors":[],"colorImgs":[]},{"id":127,"cat":"智能家居","name":"米家工具箱","price":279,"priceText":"￥279","range":"250-300","orig":299,"stars":2,"feat":"电动/手动两用｜防丢件收纳｜家装维修套装","img":"127.jpg","url":"https://www.mi.com/shop/buy?product_id=20612","multi":false,"colors":[],"colorImgs":[]},{"id":128,"cat":"健康运动","name":"小米手环11 标准版","price":289,"priceText":"黑色 ￥289\n银色 ￥289\n粉金色 ￥289\n曙光金 ￥299","range":"250-300","orig":299,"stars":3,"feat":"9.99mm 纤薄机身｜专业睡眠监测｜150+ 运动模式","img":"128.jpg","url":"https://www.mi.com/shop/buy?product_id=25306","multi":true,"colors":[],"colorImgs":[],"variants":[{"label":"黑色","price":289,"img":"sku_7c03f53da6c272d0.jpg"},{"label":"银色","price":289,"img":"sku_8524df6053de7ffd.jpg"},{"label":"粉金色","price":289,"img":"sku_2c5193a72289be51.jpg"},{"label":"曙光金","price":299,"img":"sku_3dce6cde6ce61cac.jpg"}],"hot":true,"hotGroup":"star","hotOrder":1},{"id":129,"cat":"个护电器","name":"米家便携电动剃须刀 Pro","price":296,"priceText":"￥296","range":"250-300","orig":349,"stars":2,"feat":"高效锁须切剃｜便携机身｜Type-C 充电","img":"129.jpg","url":"https://www.mi.com/shop/buy?product_id=25092","multi":false,"colors":["凌光银","缎光金","玄夜灰"],"colorImgs":["sku_fa9680c00b38b2da.jpg","sku_84297f5272463d58.jpg","sku_cd01382aebed86c7.jpg"]},{"id":130,"cat":"健康运动","name":"米家八电极体脂秤 S800","price":299,"priceText":"￥299","range":"250-300","orig":399,"stars":2,"feat":"八电极测量｜分段身体数据｜APP 数据管理","img":"130.jpg","url":"https://www.mi.com/shop/buy?product_id=21172","multi":false,"colors":["白色","雾青色"],"colorImgs":["sku_4c3e6e717975da53.jpg","sku_f10c45faf475cb02.jpg"]},{"id":131,"cat":"数码影音","name":"小米金沙江充电宝 超薄磁吸 5000 27W","price":299,"priceText":"￥299","range":"250-300","orig":"—","stars":2,"feat":"5000mAh｜超薄磁吸｜27W","img":"131.jpg","url":"https://www.mi.com/shop/buy?product_id=25801","multi":false,"colors":["白色","黑色"],"colorImgs":["sku_b7ec1aaabb957810.jpg","sku_b4aad50a7a63ebc3.jpg"],"ver":"2026新国标款"},{"id":132,"cat":"厨房小电","name":"日常元素珐琅锅 22cm","price":299,"priceText":"￥299","range":"250-300","orig":"—","stars":2,"feat":"珐琅锅体｜22cm 容量｜炖煮锁水","img":"132.jpg","url":"https://www.mi.com/shop/buy?product_id=22241","multi":false,"colors":[],"colorImgs":[]},{"id":133,"cat":"厨房小电","name":"米家破壁机N1","price":299,"priceText":"￥299","range":"250-300","orig":"—","stars":2,"feat":"1.75L超大容量｜三大搅打技术｜一键自清洗+热烘除菌","img":"133.jpg","url":"https://www.mi.com/shop/buy?product_id=20418","multi":false,"colors":[],"colorImgs":[]},{"id":134,"cat":"日用出行","name":"米家充气宝2 Pro","price":299,"priceText":"￥299","range":"250-300","orig":"—","stars":2,"feat":"45s 疾速补气｜16 次轮胎补气｜到压自停免看管","img":"134.jpg","url":"https://www.mi.com/shop/buy?product_id=20275","multi":false,"colors":[],"colorImgs":[]},{"id":135,"cat":"智能家居","name":"米家显示器挂灯2","price":299,"priceText":"￥299","range":"250-300","orig":"—","stars":1,"feat":"非对称光路｜屏幕低反光｜无线旋钮调光","img":"135.jpg","url":"https://www.mi.com/shop/buy?product_id=25060","multi":false,"colors":[],"colorImgs":[]},{"id":136,"cat":"个护电器","name":"米家无线直发梳 2","price":299,"priceText":"￥299","range":"250-300","orig":399,"stars":1,"feat":"无线便携｜速热恒温｜千万级等离子护发","img":"136.jpg","url":"https://www.mi.com/shop/buy?product_id=25638","multi":false,"colors":["金色","紫色"],"colorImgs":["sku_2c0da788f79d4294.jpg","sku_08c83ad67d30c30a.jpg"]},{"id":137,"cat":"厨房小电","name":"米家智能快煮电饭煲5L","price":299,"priceText":"￥299","range":"250-300","orig":349,"stars":3,"feat":"28分钟快煮饭｜自调节防溢｜860W 大火力","img":"137.jpg","url":"https://www.mi.com/shop/buy?product_id=16456","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"star","hotOrder":6},{"id":138,"cat":"生活电器","name":"米家踢脚线电暖器 2","price":299,"priceText":"￥299","range":"250-300","orig":349,"stars":3,"feat":"大旋钮两挡调节｜2200W 大功率速热｜IPX4 防水","img":"138.jpg","url":"https://www.mi.com/shop/buy?product_id=19134","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":4},{"id":139,"cat":"日用出行","name":"米家大容量商务双肩包","price":299,"priceText":"￥299","range":"250-300","orig":329,"stars":1,"feat":"多功能快取仓｜三角扩容层｜独立三仓结构","img":"139.jpg","url":"https://www.mi.com/shop/buy?product_id=20086","multi":false,"colors":["黑色","藏蓝色","灰色"],"colorImgs":["sku_8d3b1e8324d2efd9.jpg","sku_cd3da645750291b7.jpg","sku_fdf06873b3ff216e.jpg"]},{"id":140,"cat":"健康运动","name":"米家智能肩颈按摩仪","price":299,"priceText":"￥299","range":"250-300","orig":399,"stars":2,"feat":"肩颈斜方肌同步揉捏｜9 种放松模式｜SPA 级温感热敷","img":"140.jpg","url":"https://www.mi.com/shop/buy?product_id=20896","multi":false,"colors":[],"colorImgs":[]},{"id":141,"cat":"健康运动","name":"米家长柄筋膜枪3","price":299,"priceText":"￥299","range":"250-300","orig":399,"stars":1,"feat":"长/短柄切换｜多档力度调节｜多部位按摩","img":"141.jpg","url":"https://www.mi.com/shop/buy?product_id=24613","multi":false,"colors":[],"colorImgs":[]},{"id":142,"cat":"数码影音","name":"Xiaomi蓝牙音箱C","price":299,"priceText":"￥299","range":"250-300","orig":369,"stars":3,"feat":"18W 强劲音效｜3D 幻彩灯光｜支持多台串联播放","img":"142.jpg","url":"https://www.mi.com/shop/buy?product_id=24807","multi":false,"colors":["紫色","黑色"],"colorImgs":["sku_9b731795d00091b0.jpg","sku_df8feb99a6d0a2a6.jpg"],"hot":true,"hotGroup":"star","hotOrder":3},{"id":143,"cat":"智能家居","name":"小米智能摄像机 4 Pro","price":299,"priceText":"￥299","range":"250-300","orig":399,"stars":1,"feat":"800万像素4K｜超微光全彩夜视｜一键微信通话","img":"143.jpg","url":"https://www.mi.com/shop/buy?product_id=25713","multi":false,"colors":[],"colorImgs":[]},{"id":144,"cat":"生活电器","name":"米家石墨烯暖风机","price":299,"priceText":"￥299","range":"250-300","orig":349,"stars":3,"feat":"2000W 功率｜智能恒温四模式｜石墨烯喷涂","img":"144.jpg","url":"https://www.mi.com/shop/buy?product_id=19140","multi":false,"colors":[],"colorImgs":[],"hot":true,"hotGroup":"winter","hotOrder":5},{"id":145,"cat":"智能家居","name":"米家无刷电钻2","price":299,"priceText":"￥299","range":"250-300","orig":349,"stars":1,"feat":"高扭矩无刷电机｜32 级挡位调节｜长续航电池","img":"145.jpg","url":"https://www.mi.com/shop/buy?product_id=21812","multi":false,"colors":[],"colorImgs":[]}];
+const ASSET_V = "60267fd3e4";
+const HOT_GROUPS = [
+  { key: "winter", title: "取暖季主推", sub: "暖风机 · 电暖器 · 电热毯 · 即热饮水机" },
+  { key: "star", title: "明星热销", sub: "手环 · 耳机 · 音箱 · 电饭煲" }
+];
+const imgURL = f => "img/" + f + "?v=" + ASSET_V;
+const CATS = ["全部","数码影音","生活电器","个护电器","厨房小电","日用出行","健康运动","智能家居"];
+const STORE_KEY = "xhb_gift_picks_v1";
+const BUYER_KEY = "xhb_gift_buyer_v1";
+const COLOR_KEY = "xhb_gift_colors_v1";
+const UNDO_KEY = "xhb_gift_picks_undo_v1";
+let picks = {};
+try{ picks = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; }catch(e){ picks = {}; }
+let colorSel = {};
+try{ colorSel = JSON.parse(localStorage.getItem(COLOR_KEY) || "{}") || {}; }catch(e){ colorSel = {}; }
+let skuPreview = {};   // 多规格卡片当前预览的规格图（仅本次会话）
+let expanded = { v: {}, c: {}, f: {}, s: {} };  // 折叠区展开状态：v=多规格行，c=颜色标签，f=卖点，s=选规格入口
+let activeCat = "全部", keyword = "", range = "", sortDir = "asc";  // sortDir: asc=价格低→高(默认)，desc=价格高→低
+const RANGE_LABEL = {"0-50":"0–50 元","50-100":"50–100 元","100-150":"100–150 元","150-200":"150–200 元","200-250":"200–250 元","250-300":"250–300 元","200+":"200 元以上"};
+
+const $ = s => document.querySelector(s);
+const fmt = n => "￥" + Number(n).toLocaleString("zh-CN");
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId = {}; ITEMS.forEach(it => byId[it.id] = it);
+
+/* 多规格拆成独立 SKU：每个规格可单独加入清单、单独计数与计价 */
+const SKUS = [], bySku = {}, skuIndex = {};
+ITEMS.forEach(it => {
+  const lines = it.multi ? String(it.priceText||"").split("\n").map(x=>x.trim()).filter(Boolean) : [];
+  const colors = (!it.multi && Array.isArray(it.colors)) ? it.colors : [];
+  it.hasColors = colors.length >= 2;
+  if (it.multi && Array.isArray(it.variants) && it.variants.length > 1) {
+    it.variants = it.variants.map((v,i) => ({ key: it.id + "-" + i, label: v.label, price: Number(v.price), orig: v.orig ? Number(v.orig) : null, img: v.img || "" }));
+  } else if (lines.length) {
+    it.variants = lines.map((line,i) => {
+      const m = line.match(/^(.*?)\s*￥\s*([\d.]+)\s*$/);
+      return { key: it.id + "-" + i, label: m ? m[1].trim() : line, price: m ? Number(m[2]) : it.price, img: "" };
+    });
+  } else if (it.hasColors) {
+    it.variants = colors.map((c,i) => ({ key: it.id + "-c" + i, label: c, price: it.price, img: (it.colorImgs && it.colorImgs[i]) || "" }));
+    if (picks[String(it.id)] > 0) { picks[it.id + "-c0"] = picks[String(it.id)]; delete picks[String(it.id)]; }
+    if (typeof colorSel[it.id] !== "number" || colorSel[it.id] < 0 || colorSel[it.id] >= it.variants.length) colorSel[it.id] = 0;
+  } else {
+    it.variants = [{ key: String(it.id), label: "", price: it.price }];
+  }
+  it.variants.forEach(v => { v.item = it; bySku[v.key] = v; skuIndex[v.key] = SKUS.length; SKUS.push(v); });
+});
+Object.keys(picks).forEach(k => { if(!bySku[k]) delete picks[k]; });
+try{ localStorage.setItem(STORE_KEY, JSON.stringify(picks)); localStorage.setItem(COLOR_KEY, JSON.stringify(colorSel)); }catch(e){}
+
+function starsHTML(n){
+  let s = "";
+  for(let i=0;i<3;i++) s += i<n ? "<i>★</i>" : "★";
+  return '<span class="stars" title="推荐指数">'+s+'</span>';
+}
+
+/* 分类标签 */
+function updateChipsFade(){
+  const el = $("#chips"), wrap = $("#chipsWrap");
+  if(!el || !wrap) return;
+  const max = el.scrollWidth - el.clientWidth;
+  const x = el.scrollLeft;
+  wrap.classList.toggle("fade-left", x > 2);
+  wrap.classList.toggle("fade-right", max > 2 && x < max - 2);
+}
+// 按“价位段 + 搜索词”过滤（不含分类），作为分类计数与列表的共同基础
+function baseFiltered(){
+  const k = keyword.trim().toLowerCase();
+  return ITEMS.filter(it => {
+    if(range === "200+"){ if(Number(it.price) < 200) return false; }
+    else if(range && it.range!==range) return false;
+    if(k && (it.name+" "+it.feat+" "+it.cat).toLowerCase().indexOf(k)<0) return false;
+    return true;
+  });
+}
+function renderChips(){
+  const base = baseFiltered();
+  const counts = {};
+  base.forEach(it => counts[it.cat] = (counts[it.cat]||0)+1);
+  const tabAttr = (on, disabled) => `role="tab" aria-selected="${on}" tabindex="${on?0:-1}"${disabled?' aria-disabled="true"':''}`;
+  let html = `<button class="chip${activeCat==="全部"?" on":""}" data-cat="全部" ${tabAttr(activeCat==="全部", false)}>全部<b>${base.length}</b></button>`;
+  html += CATS.filter(c => c!=="全部").map(c => {
+    const n = counts[c]||0, on = activeCat===c;
+    return `<button class="chip${on?" on":""}${n===0?" zero":""}" data-cat="${c}" ${tabAttr(on, n===0)}>${c}<b>${n}</b></button>`;
+  }).join("");
+  $("#chips").innerHTML = html;
+  updateChipsFade();
+}
+$("#chips").addEventListener("scroll", updateChipsFade, {passive:true});
+// tablist 键盘导航：左右方向键 / Home / End 切换分类，跳过禁用项
+$("#chips").addEventListener("keydown", e => {
+  const tabs = [...$("#chips").querySelectorAll(".chip")];
+  const from = tabs.indexOf(document.activeElement.closest?.(".chip"));
+  if(from < 0) return;
+  let to;
+  if(e.key === "ArrowRight") to = from + 1;
+  else if(e.key === "ArrowLeft") to = from - 1;
+  else if(e.key === "Home") to = 0;
+  else if(e.key === "End") to = tabs.length - 1;
+  else return;
+  e.preventDefault();
+  const step = (e.key === "ArrowLeft") ? -1 : 1;
+  while(to >= 0 && to < tabs.length && tabs[to].getAttribute("aria-disabled") === "true") to += step;
+  if(to < 0 || to >= tabs.length) return;
+  const cat = tabs[to].dataset.cat;
+  tabs[to].click(); // 复用 click 委托里的分类切换逻辑
+  const fresh = $("#chips").querySelector(`.chip[data-cat="${cat}"]`);
+  if(fresh) fresh.focus({preventScroll:true});
+});
+
+function filtered(){
+  let list = baseFiltered().filter(it => activeCat==="全部" || it.cat===activeCat);
+  const dir = sortDir === "desc" ? -1 : 1;
+  // 主推商品始终是运营置顶位（遵循本表方法：价格段优先，主推单列）；各分组内部按价格方向排
+  if(list.some(it => it.hot)){
+    const rank = it => it.hot ? (HOT_GROUPS.findIndex(g => g.key === (it.hotGroup || "star")) * 100 + (it.hotOrder || 90)) : 9999;
+    list = list.slice().sort((a,b) => (rank(a) - rank(b)) || (Number(a.price)-Number(b.price))*dir);
+  } else {
+    list = list.slice().sort((a,b) => (Number(a.price)-Number(b.price))*dir);
+  }
+  return list;
+}
+
+function stepperHTML(id){
+  const q = picks[id]||0;
+  if(q<=0) return `<button class="addbtn" data-act="add" data-id="${id}">＋ 加入清单</button>`;
+  return `<div class="qtybox" data-qty="${id}">
+    <button data-act="minus" data-id="${id}" aria-label="减少">−</button>
+    <span class="n">${q}</span>
+    <button data-act="plus" data-id="${id}" aria-label="增加">＋</button>
+  </div>`;
+}
+
+function featHTML(text){
+  const parts = String(text || "").split(/[|｜]/).map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return "";
+  return parts.map(x=>`<span class="fp">${esc(x)}</span>`).join("");
+}
+
+function skuStepperHTML(key){
+  const q = picks[key]||0;
+  if(q<=0) return `<button class="addbtn tiny" data-act="add" data-id="${key}">＋ 加入</button>`;
+  return `<div class="qtybox sm" data-qty="${key}">
+    <button data-act="minus" data-id="${key}" aria-label="减少">−</button>
+    <span class="n">${q}</span>
+    <button data-act="plus" data-id="${key}" aria-label="增加">＋</button>
+  </div>`;
+}
+
+function cardHTML(it, idx){
+  const multi = it.multi;
+  const sel = it.hasColors ? (colorSel[it.id] || 0) : 0;
+  const selKey = it.hasColors ? it.variants[sel].key : String(it.id);
+  const pv = (multi && skuPreview[it.id] != null && it.variants[skuPreview[it.id]] && it.variants[skuPreview[it.id]].img) ? skuPreview[it.id] : null;
+  const curPicFile = pv != null ? it.variants[pv].img
+    : ((it.hasColors && it.colorImgs && it.colorImgs[sel]) ? it.colorImgs[sel] : it.img);
+  const colOpen = !!expanded.c[it.id];
+  const colMore = it.hasColors && it.variants.length > 4;
+  const colorHTML = it.hasColors ? `<div class="clrs${colOpen ? " open" : ""}" role="group" aria-label="选择颜色/款式">${it.variants.map((v,i) =>
+      `<button type="button" class="clr${i===sel ? " on" : ""}${colMore && i>=2 ? " xtra" : ""}" data-act="color" data-id="${it.id}" data-i="${i}" aria-pressed="${i===sel}">${esc(v.label)}</button>`).join("")}${colMore ? `<button type="button" class="morebtn inline" data-act="morec" data-id="${it.id}">${colOpen ? "收起" : "+" + (it.variants.length - 2) + " 色"}</button>` : ""}</div>` : "";
+  // 规格区默认整体收起，点「选规格」入口才展开
+  const specOpen = !!expanded.s[it.id];
+  const vstrip = multi ? (() => {
+    const withImg = it.variants.map((v,i) => ({v,i})).filter(x => x.v.img);
+    if(withImg.length < 2) return "";
+    return `<div class="vstrip" role="group" aria-label="查看各规格图片">${withImg.map(({v,i}) =>
+      `<button type="button" class="vst${pv===i ? " on" : ""}" data-act="vpic" data-id="${it.id}" data-i="${i}" aria-label="查看 ${esc(v.label)} 图片" aria-pressed="${pv===i}"><img loading="lazy" decoding="async" width="24" height="24" src="${imgURL(v.img)}" alt=""></button>`).join("")}</div>`;
+  })() : "";
+  const vrOpen = !!expanded.v[it.id];
+  const vrMore = multi && it.variants.length > 2;
+  const specRows = multi ? `<div class="vrw${vrOpen ? " open" : ""}">${it.variants.map(v => `
+      <div class="vrow">
+        <span class="vn">${esc(v.label)}</span>
+        <span class="vp">${fmt(v.price)}${v.orig ? ` <span class="vorig">${fmt(v.orig)}</span>` : ""}</span>
+        <span class="vctl" data-step="${v.key}">${skuStepperHTML(v.key)}</span>
+      </div>`).join("")}</div>${vrMore ? `<button type="button" class="morebtn" data-act="morev" data-id="${it.id}">${vrOpen ? "收起规格 ⌃" : `展开全部 ${it.variants.length} 个规格 ⌄`}</button>` : ""}` : "";
+  const specWrap = multi ? `<div class="specwrap${specOpen ? " open" : ""}">${vstrip}${specRows}</div>
+      <button type="button" class="spec-entry${specOpen ? " on" : ""}" data-act="spec" data-id="${it.id}" aria-expanded="${specOpen}">${specOpen ? "收起规格" : "选规格（" + it.variants.length + " 种）"}</button>` : "";
+  // 卖点默认只显示 1 行，多条时给出展开入口
+  const featParts = String(it.feat||"").split(/[|｜]/).map(s=>s.trim()).filter(Boolean);
+  const featOn = !!expanded.f[it.id];
+  const featBlock = featParts.length ? `<div class="feat-wrap"><div class="feat${featOn ? " open" : ""}" id="feat-${it.id}">${featHTML(it.feat)}</div>${featParts.length > 1 ? `<button type="button" class="feat-more${featOn ? " on" : ""}" data-act="feat" data-id="${it.id}" aria-expanded="${featOn}" aria-controls="feat-${it.id}">${featOn ? "收起" : "展开"}</button>` : ""}</div>` : "";
+  const detailURL = it.url || "";
+  const eager = idx != null && idx < 6;
+  const loadAttr = eager ? `loading="eager"` : `loading="lazy"`;
+  const picTag = detailURL
+    ? `<a class="pic" href="${esc(detailURL)}" target="_blank" rel="noopener noreferrer" aria-label="在小米商城查看 ${esc(it.name)} 详情"><img ${loadAttr} decoding="async" width="160" height="160" src="${imgURL(curPicFile)}" data-pic="${it.id}" alt="${esc(it.name)}"></a>`
+    : `<div class="pic"><img ${loadAttr} decoding="async" width="160" height="160" src="${imgURL(curPicFile)}" data-pic="${it.id}" alt="${esc(it.name)}"></div>`;
+  const titleHTML = detailURL
+    ? `<a href="${esc(detailURL)}" target="_blank" rel="noopener noreferrer" title="点击查看官网详情">${esc(it.name)}<span class="tarrow" aria-hidden="true">↗</span></a>`
+    : esc(it.name);
+  const badges = [];
+  if(it.ver) badges.push(`<span class="ver${/2026/.test(it.ver) ? " new" : " cur"}">${esc(it.ver)}</span>`);
+  if(it.hot) badges.push(`<span class="hotst ${it.hotGroup==="winter" ? "winter" : "star"}">${it.hotGroup==="winter" ? "冬季主推" : "明星热销"}</span>`);
+  return `<article class="card" data-card="${it.id}">
+    ${picTag}
+    <div class="body">
+      ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
+      <div class="meta"><span class="tag">${esc(it.cat)}</span>${starsHTML(it.stars)}</div>
+      <h3>${titleHTML}</h3>
+      ${featBlock}
+      <div class="price-row"><span class="price">${multi ? "￥"+it.price+" 起" : "￥"+it.price}</span>${it.orig!=="—" ? `<span class="orig">￥${it.orig}</span>` : ""}</div>
+      ${specWrap}
+      ${colorHTML}
+      ${multi ? "" : `<div class="card-actions"><div class="stepper" data-step="${selKey}">${stepperHTML(selKey)}</div></div>`}
+    </div>
+  </article>`;
+}
+
+function gridColumnCount(grid){
+  const w = grid.clientWidth || window.innerWidth - 20;
+  const wide = window.innerWidth >= 720;
+  const min = wide ? 190 : 158;
+  const gap = wide ? 14 : (window.innerWidth <= 560 ? 9 : 10);
+  return Math.max(1, Math.floor((w + gap + 0.5) / (min + gap)));
+}
+function layoutGrid(grid, htmls){
+  const n = gridColumnCount(grid);
+  grid.innerHTML = "";
+  if(!htmls.length) return;
+  const gap = parseFloat(getComputedStyle(grid).gap) || 10;
+  const totalW = grid.clientWidth || (window.innerWidth - 20);
+  const colW = Math.max(80, (totalW - gap * (n - 1)) / n);
+  /* 离屏一次性渲染所有卡片，再统一读一次高度，避免逐张插入触发布局回流 */
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;z-index:-1;width:" + colW + "px";
+  box.innerHTML = htmls.join("");
+  document.body.appendChild(box);
+  const cards = Array.from(box.children);
+  const hs = new Array(cards.length);
+  for(let i = 0; i < cards.length; i++) hs[i] = cards[i].offsetHeight;
+  const cols = [], frags = [], colH = new Array(n).fill(0);
+  for(let i = 0; i < n; i++){
+    const c = document.createElement("div");
+    c.className = "gcol";
+    cols.push(c);
+    frags.push(document.createDocumentFragment());
+  }
+  for(let i = 0; i < cards.length; i++){
+    let idx = 0;
+    for(let j = 1; j < n; j++) if(colH[j] < colH[idx]) idx = j;
+    frags[idx].appendChild(cards[i]);
+    colH[idx] += hs[i] + gap;
+  }
+  for(let i = 0; i < n; i++){
+    cols[i].appendChild(frags[i]);
+    grid.appendChild(cols[i]);
+  }
+  box.remove();
+}
+function renderGrid(){
+  const list = filtered();
+  const plain = activeCat==="全部" && !keyword.trim() && !range;
+  const hasHot = list.some(it => it.hot);
+  const host = $("#gridHost");
+  if(plain && hasHot){
+    const hot = list.filter(it => it.hot);
+    const rest = list.filter(it => !it.hot);
+    host.innerHTML = `
+      <section class="sec">
+        <div class="grid" id="gridHot"></div>
+      </section>
+      <section class="sec">
+        <div class="sechead plain"><h2>全部商品</h2><span class="secsub">按价格${sortDir==="desc"?"从高到低":"从低到高"}</span></div>
+        <div class="grid" id="grid"></div>
+      </section>`;
+    layoutGrid($("#gridHot"), hot.map(cardHTML));
+    layoutGrid($("#grid"), rest.map(cardHTML));
+  } else {
+    const items = hasHot ? list.filter(it => it.hot).concat(list.filter(it => !it.hot)) : list;
+    host.innerHTML = `<div class="grid" id="grid"></div>`;
+    layoutGrid($("#grid"), items.map(cardHTML));
+  }
+  $("#empty").style.display = list.length ? "none" : "block";
+}
+let _resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => { renderGrid(); updateChipsFade(); }, 160);
+});
+
+function totals(){
+  let count = 0, amount = 0;
+  for(const key in picks){
+    const q = Number(picks[key]); if(!q) continue;
+    const sku = bySku[key]; if(!sku) continue;
+    count += q; amount += q * sku.price;
+  }
+  return {count, amount};
+}
+
+function updateBar(){
+  const {count, amount} = totals();
+  $("#barCount").textContent = "已选 " + count + " 件";
+  $("#barTotal").textContent = fmt(amount);
+  const btn = $("#openList");
+  btn.disabled = !count;
+  btn.textContent = count ? "查看清单 (" + count + ")" : "清单 (0)";
+}
+
+function updateStepper(id){
+  const host = document.querySelector(`[data-step="${id}"]`);
+  if(host) host.innerHTML = stepperHTML(id);
+}
+
+function switchPic(id, file){
+  const img = document.querySelector(`[data-pic="${id}"]`);
+  if(!img || !file) return;
+  const next = imgURL(file);
+  if(img.getAttribute("src") === next) return;
+  const pre = new Image();
+  pre.onload = () => {
+    img.src = next;
+    img.classList.remove("fade");
+    void img.offsetWidth;
+    img.classList.add("fade");
+  };
+  pre.src = next;
+}
+
+function selectColor(id, i){
+  const it = byId[id];
+  if(!it || !it.hasColors || !it.variants[i]) return;
+  colorSel[id] = i;
+  try{ localStorage.setItem(COLOR_KEY, JSON.stringify(colorSel)); }catch(e){}
+  const card = document.querySelector(`[data-card="${id}"]`);
+  if(!card) return;
+  card.querySelectorAll(".clr").forEach((b,idx) => {
+    b.classList.toggle("on", idx === i);
+    b.setAttribute("aria-pressed", idx === i);
+  });
+  const v = it.variants[i];
+  switchPic(id, (it.colorImgs && it.colorImgs[i]) || it.img);
+  const host = card.querySelector(".stepper");
+  if(host){ host.dataset.step = v.key; host.innerHTML = stepperHTML(v.key); }
+}
+
+function selectVariantPic(id, i){
+  const it = byId[id];
+  if(!it || !it.variants || !it.variants[i] || !it.variants[i].img) return;
+  skuPreview[id] = i;
+  const card = document.querySelector(`[data-card="${id}"]`);
+  if(!card) return;
+  card.querySelectorAll(".vst").forEach(b => {
+    const on = b.dataset.i == String(i);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  switchPic(id, it.variants[i].img);
+}
+
+function setQty(id, q){
+  q = Math.max(0, Math.min(99, q|0));
+  if(q===0) delete picks[id]; else picks[id] = q;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(picks)); }catch(e){}
+  updateStepper(id);
+  updateBar();
+  renderList();
+}
+
+function renderList(){
+  const keys = Object.keys(picks).filter(k => picks[k] > 0 && bySku[k]).sort((a,b) => skuIndex[a] - skuIndex[b]);
+  const list = $("#list");
+  if(!keys.length){
+    list.innerHTML = `<div class="emptyList">还没有选择商品<br>回到上面点“＋ 加入”吧</div>`;
+  }else{
+    list.innerHTML = keys.map(key => {
+      const sku = bySku[key], it = sku.item, q = picks[key];
+      const nm = esc(it.name) + (sku.label ? ` <span class="spec-chip">${esc(sku.label)}</span>` : "");
+      return `<div class="row">
+        <div class="th"><img src="${imgURL(sku.img || it.img)}" alt=""></div>
+        <div class="info">
+          <div class="nm">${nm}</div>
+          <div class="pp">单价 ${fmt(sku.price)}</div>
+          <div class="sub">小计 ${fmt(sku.price*q)}</div>
+        </div>
+        <div class="ops">
+          <div class="qtybox sm">
+            <button data-act="minus" data-id="${key}">−</button>
+            <span class="n">${q}</span>
+            <button data-act="plus" data-id="${key}">＋</button>
+          </div>
+          <button class="del" data-act="del" data-id="${key}">删除</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  const {count, amount} = totals();
+  $("#totalCount").textContent = count;
+  $("#totalPrice").textContent = fmt(amount);
+}
+
+/* 长按连加/连减：按下即执行一次，长按 400ms 后每 90ms 连发，松手停止 */
+const HOLD_DELAY = 400, HOLD_TICK = 90;
+let _hold = null, _suppressClick = false;
+function stopHold(){
+  if(_hold){ clearTimeout(_hold.delay); clearInterval(_hold.tick); _hold = null; }
+}
+function beginHold(btn){
+  const id = btn.dataset.id, act = btn.dataset.act;
+  if(act !== "plus" && act !== "minus" && act !== "add") return;
+  if(_hold && _hold.id === id && _hold.act === act) return;
+  stopHold();
+  const doStep = () => {
+    const cur = picks[id] || 0;
+    if(act === "minus") setQty(id, cur - 1);
+    else setQty(id, cur + 1);  // add 与 plus 一致：0→1、1→2…，长按可连加
+  };
+  doStep();  // 按下立即响应，轻点与原来一致
+  _hold = { id, act, delay: null, tick: null };
+  _hold.delay = setTimeout(() => {
+    if(!_hold) return;
+    _hold.tick = setInterval(doStep, HOLD_TICK);
+  }, HOLD_DELAY);
+}
+["pointerdown","touchstart"].forEach(ev =>
+  document.addEventListener(ev, e => {
+    const btn = e.target.closest('[data-act="plus"],[data-act="minus"],[data-act="add"]');
+    if(!btn) return;
+    if(ev === "touchstart") return; // 统一由 pointerdown 处理，避免重复
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    beginHold(btn);
+  }, {passive:true})
+);
+["pointerup","pointercancel","pointerleave"].forEach(ev =>
+  document.addEventListener(ev, () => { if(_hold) _suppressClick = true; stopHold(); })
+);
+window.addEventListener("blur", () => { stopHold(); });
+
+/* 事件 */
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]");
+  if(btn){
+    const id = btn.dataset.id, act = btn.dataset.act;
+    // 长按产生的 click 不再重复计数；单击仍由 beginHold 的 doStep 处理
+    if(_suppressClick && (act === "plus" || act === "minus" || act === "add")){
+      _suppressClick = false; return;
+    }
+    if(act === "color"){ selectColor(id, Number(btn.dataset.i)); return; }
+    if(act === "vpic"){ selectVariantPic(id, Number(btn.dataset.i)); return; }
+    if(act === "feat"){
+      expanded.f[id] = !expanded.f[id];
+      const f = document.querySelector(`#feat-${id}`);
+      if(f) f.classList.toggle("open", expanded.f[id]);
+      btn.classList.toggle("on", expanded.f[id]);
+      btn.setAttribute("aria-expanded", expanded.f[id]);
+      btn.textContent = expanded.f[id] ? "收起" : "展开";
+      return;
+    }
+    if(act === "spec"){
+      expanded.s[id] = !expanded.s[id];
+      const card = document.querySelector(`[data-card="${id}"]`);
+      const w = card && card.querySelector(".specwrap");
+      if(w) w.classList.toggle("open", expanded.s[id]);
+      btn.classList.toggle("on", expanded.s[id]);
+      btn.setAttribute("aria-expanded", expanded.s[id]);
+      btn.textContent = expanded.s[id] ? "收起规格" : "选规格（" + byId[id].variants.length + " 种）";
+      return;
+    }
+    if(act === "morev"){
+      const it = byId[id]; if(!it) return;
+      expanded.v[id] = !expanded.v[id];
+      const w = document.querySelector(`[data-card="${id}"] .vrw`);
+      if(w) w.classList.toggle("open", expanded.v[id]);
+      btn.textContent = expanded.v[id] ? "收起规格 ⌃" : `展开全部 ${it.variants.length} 个规格 ⌄`;
+      return;
+    }
+    if(act === "morec"){
+      const it = byId[id]; if(!it) return;
+      expanded.c[id] = !expanded.c[id];
+      const c = document.querySelector(`[data-card="${id}"] .clrs`);
+      if(c) c.classList.toggle("open", expanded.c[id]);
+      btn.textContent = expanded.c[id] ? "收起" : "+" + (it.variants.length - 2) + " 色";
+      return;
+    }
+    const cur = picks[id]||0;
+    if(act==="add") setQty(id, 1);
+    else if(act==="plus") setQty(id, cur+1);
+    else if(act==="minus") setQty(id, cur-1);
+    else if(act==="del") setQty(id, 0);
+    return;
+  }
+  const chip = e.target.closest("[data-cat]");
+  if(chip){
+    activeCat = chip.dataset.cat;
+    applyFilter();
+    return;
+  }
+});
+
+// 当前条件汇总：明确使用方法 + 展示生效条件 + 件数 + 一键清除
+function renderFilterBar(){
+  const tags = [];
+  if(range) tags.push({k:"range", label:"价位：" + (RANGE_LABEL[range]||range)});
+  if(activeCat!=="全部") tags.push({k:"cat", label:"分类：" + activeCat});
+  const kw = keyword.trim();
+  if(kw) tags.push({k:"kw", label:"搜索：“" + kw + "”"});
+  const conds = $("#fbConds");
+  conds.innerHTML = tags.length
+    ? tags.map(t => `<span class="fb-tag">${esc(t.label)}<button type="button" class="fbx" data-rm="${t.k}" aria-label="移除${esc(t.label)}">✕</button></span>`).join("")
+    : `<span class="fb-all">全部商品</span>`;
+  const n = filtered().length;
+  conds.insertAdjacentHTML("beforeend", `<span class="fb-sum">· ${n} 件</span>`);
+  $("#fbClear").classList.toggle("show", tags.length>0);
+}
+// 筛选条件变化后：重算分类计数，若当前分类已无货则回到“全部”，再渲染
+function applyFilter(){
+  const base = baseFiltered();
+  if(activeCat!=="全部" && !base.some(it => it.cat===activeCat)) activeCat = "全部";
+  renderChips(); renderGrid(); renderFilterBar();
+}
+// 排序切换：价格低→高 / 高→低（排序维度仅价格，遵循“先选价位段再挑产品”的方法）
+$("#sortBtn").addEventListener("click", () => {
+  sortDir = sortDir === "asc" ? "desc" : "asc";
+  const b = $("#sortBtn");
+  b.classList.toggle("desc", sortDir==="desc");
+  b.querySelector(".si").textContent = sortDir==="desc" ? "↓" : "↑";
+  b.querySelector(".st").textContent = sortDir==="desc" ? "价格高" : "价格";
+  renderGrid();
+});
+// 条件标签单个移除
+$("#fbConds").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if(!b) return;
+  const k = b.dataset.rm;
+  if(k==="range"){ range=""; $("#rangeSel").value=""; }
+  else if(k==="cat"){ activeCat="全部"; }
+  else if(k==="kw"){ keyword=""; $("#q").value=""; $("#clearQ").classList.remove("show"); }
+  applyFilter();
+});
+// 一键清除全部筛选
+$("#fbClear").addEventListener("click", () => {
+  range=""; $("#rangeSel").value="";
+  activeCat="全部";
+  keyword=""; $("#q").value=""; $("#clearQ").classList.remove("show");
+  applyFilter();
+});
+let _qRaf = 0;
+$("#q").addEventListener("input", e => {
+  keyword = e.target.value;
+  $("#clearQ").classList.toggle("show", !!keyword);
+  if(_qRaf) return;
+  _qRaf = requestAnimationFrame(() => { _qRaf = 0; applyFilter(); });
+});
+$("#clearQ").addEventListener("click", () => {
+  keyword = ""; $("#q").value = ""; $("#clearQ").classList.remove("show"); applyFilter();
+});
+$("#rangeSel").addEventListener("change", e => { range = e.target.value; applyFilter(); });
+
+let _sheetPrevFocus = null;
+$("#openList").addEventListener("click", () => {
+  if(!totals().count) return;
+  _sheetPrevFocus = document.activeElement;
+  renderList();
+  const m = $("#mask");
+  m.removeAttribute("inert"); m.classList.add("show"); document.body.style.overflow="hidden";
+  $("#closeList").focus({preventScroll:true});
+});
+$("#closeList").addEventListener("click", closeSheet);
+$("#mask").addEventListener("click", e => { if(e.target.id==="mask") closeSheet(); });
+function closeSheet(){
+  $("#mask").classList.remove("show"); document.body.style.overflow="";
+  $("#mask").setAttribute("inert","");
+  if(_sheetPrevFocus && document.contains(_sheetPrevFocus)) _sheetPrevFocus.focus({preventScroll:true});
+}
+
+let _undoTimer = null;
+let _cfmPrevFocus = null;
+function openClearConfirm(){
+  const {count, amount} = totals();
+  if(!count) return;
+  _cfmPrevFocus = document.activeElement;
+  $("#cfmCount").textContent = count;
+  $("#cfmAmt").textContent = fmt(amount);
+  const cm = $("#cfmMask");
+  cm.removeAttribute("inert"); cm.classList.add("show");
+  $("#mask").setAttribute("inert",""); // 下层清单弹层退出焦点序列
+  document.body.style.overflow = "hidden";
+  $("#cfmNo").focus({preventScroll:true});
+}
+function closeClearConfirm(){
+  $("#cfmMask").classList.remove("show");
+  $("#cfmMask").setAttribute("inert","");
+  $("#mask").removeAttribute("inert"); // 恢复下层清单弹层
+  document.body.style.overflow = "";
+  if(_cfmPrevFocus && document.contains(_cfmPrevFocus)) _cfmPrevFocus.focus({preventScroll:true});
+}
+function doClear(){
+  // 先备份到 UNDO_KEY，误触可从提示条恢复
+  try{ localStorage.setItem(UNDO_KEY, JSON.stringify(picks)); }catch(e){}
+  const {count} = totals();
+  picks = {};
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  document.querySelectorAll("[data-step]").forEach(el => { el.innerHTML = stepperHTML(el.dataset.step); });
+  updateBar(); renderList();
+  closeClearConfirm();
+  showUndo(count);
+}
+function showUndo(count){
+  $("#undoMsg").textContent = "已清空 " + count + " 件";
+  const t = $("#undoToast");
+  t.classList.add("show");
+  clearTimeout(_undoTimer);
+  _undoTimer = setTimeout(() => t.classList.remove("show"), 8000);
+}
+function undoClear(){
+  let saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(UNDO_KEY) || "null"); }catch(e){}
+  if(saved && typeof saved === "object" && Object.keys(saved).length){
+    picks = saved;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(picks)); localStorage.removeItem(UNDO_KEY); }catch(e){}
+    document.querySelectorAll("[data-step]").forEach(el => { el.innerHTML = stepperHTML(el.dataset.step); });
+    updateBar(); renderList();
+  }
+  $("#undoToast").classList.remove("show");
+  clearTimeout(_undoTimer);
+}
+$("#clearAll").addEventListener("click", openClearConfirm);
+$("#cfmNo").addEventListener("click", closeClearConfirm);
+$("#cfmYes").addEventListener("click", doClear);
+$("#cfmMask").addEventListener("click", e => { if(e.target.id === "cfmMask") closeClearConfirm(); });
+$("#undoBtn").addEventListener("click", undoClear);
+
+/* 键盘无障碍：Esc 关闭当前顶层弹层；Tab 把焦点限制在打开的弹层内 */
+function _focusables(container){
+  return [...container.querySelectorAll('button,input,select,a[href],[tabindex="0"]')]
+    .filter(el => !el.disabled && el.offsetParent !== null && !el.closest("[inert]"));
+}
+function _trapTab(e, container){
+  const f = _focusables(container);
+  if(!f.length) return;
+  const first = f[0], last = f[f.length-1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+}
+document.addEventListener("keydown", e => {
+  const cfmOpen = $("#cfmMask").classList.contains("show");
+  const sheetOpen = $("#mask").classList.contains("show");
+  if(e.key === "Escape"){
+    if(cfmOpen){ e.preventDefault(); closeClearConfirm(); }
+    else if(sheetOpen){ e.preventDefault(); closeSheet(); }
+    return;
+  }
+  if(e.key === "Tab"){
+    if(cfmOpen) _trapTab(e, $("#cfmMask .cfm"));
+    else if(sheetOpen) _trapTab(e, $("#mask .sheet"));
+  }
+});
+
+$("#copyBtn").addEventListener("click", async () => {
+  const keys = Object.keys(picks).filter(k => picks[k] > 0 && bySku[k]).sort((a,b) => skuIndex[a] - skuIndex[b]);
+  if(!keys.length) return;
+  const buyer = ($("#buyer").value || "").trim();
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const timeStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const {count, amount} = totals();
+  const lines = ["【小米之家肥西百大奥莱店 · 礼品选购清单】"];
+  if(buyer) lines.push(`选购人：${buyer}`);
+  lines.push(`清单时间：${timeStr}`, "");
+  keys.forEach((key,i) => {
+    const sku = bySku[key], it = sku.item, q = picks[key];
+    const title = it.name + (sku.label ? "（" + sku.label + "）" : "");
+    lines.push(`${i+1}. ${title}`);
+    lines.push(`   ${fmt(sku.price)} × ${q} 件 = ${fmt(sku.price*q)}`);
+  });
+  lines.push("", `共 ${count} 件　合计 ${fmt(amount)}`);
+  lines.push("（价格为小米商城官网参考价，实际以门店当日优惠后价格为准）");
+  const text = lines.join("\n");
+  try{
+    await navigator.clipboard.writeText(text);
+    const b = $("#copyBtn"); const old = b.textContent; b.textContent = "已复制 ✓";
+    setTimeout(()=>b.textContent=old, 1500);
+  }catch(err){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); const b=$("#copyBtn"); const old=b.textContent; b.textContent="已复制 ✓"; setTimeout(()=>b.textContent=old,1500);}catch(e2){ alert("复制失败，请长按选择手动复制"); }
+    document.body.removeChild(ta);
+  }
+});
+
+$("#printBtn").addEventListener("click", () => {
+  const keys = Object.keys(picks).filter(k => picks[k] > 0 && bySku[k]).sort((a,b) => skuIndex[a] - skuIndex[b]);
+  if(!keys.length) return;
+  const {count, amount} = totals();
+  const rows = keys.map((key,i) => {
+    const sku = bySku[key], it = sku.item, q = picks[key];
+    const name = esc(it.name) + (sku.label ? `（${esc(sku.label)}）` : "");
+    return `<tr><td>${i+1}</td><td>${name}</td><td class="r">${fmt(sku.price)}</td><td class="r">${q}</td><td class="r">${fmt(sku.price*q)}</td></tr>`;
+  }).join("");
+  const printBuyer = ($("#buyer").value || "").trim();
+  $("#printView").innerHTML = `<h1>小米之家肥西百大奥莱店 · 礼品选购清单</h1>
+    <p>${printBuyer ? "选购人：" + esc(printBuyer) + "　｜　" : ""}制表人：吴既明　｜　价格更新：2026-12-16　｜　共 ${count} 件</p>
+    <table><thead><tr><th style="width:36px">#</th><th>商品名称</th><th class="r">官网价</th><th class="r">件数</th><th class="r">小计</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <div class="pt">合计 ${count} 件　${fmt(amount)}</div>
+    <p style="margin-top:10px;font-size:10px;color:#999">多规格商品已按所选规格单独计价；价格以门店当日成交价为准。</p>`;
+  window.print();
+});
+
+/* 水印 */
+(function watermark(){
+  const box = $("#wm");
+  let html = "";
+  for(let i=0;i<3;i++){
+    const left = i*60 - 15;
+    html += `<span style="top:42%;left:${left}%">吴既明 · 小米之家肥西百大奥莱店</span>`;
+  }
+  box.innerHTML = html;
+})();
+
+/* 轻量防复制 */
+document.addEventListener("contextmenu", e => {
+  if(!e.target.closest("input,select,textarea")) e.preventDefault();
+});
+document.addEventListener("copy", e => {
+  if(!e.target.closest("input,select,textarea")) e.preventDefault();
+});
+document.addEventListener("dragstart", e => e.preventDefault());
+
+/* 选购人（选填，保存在本机） */
+(function initBuyer(){
+  const el = $("#buyer");
+  try{ el.value = localStorage.getItem(BUYER_KEY) || ""; }catch(e){}
+  el.addEventListener("input", () => {
+    try{ localStorage.setItem(BUYER_KEY, el.value.trim()); }catch(e){}
+  });
+})();
+
+/* 初始化：若之前选中的颜色/规格在折叠区内，默认展开，避免看不到当前选择 */
+Object.keys(colorSel).forEach(id => {
+  const it = byId[id];
+  if(it && it.hasColors && it.variants.length > 4 && colorSel[id] >= 2) expanded.c[id] = true;
+});
+Object.keys(picks).forEach(k => {
+  const sku = bySku[k];
+  if(sku && sku.item && sku.item.multi){
+    expanded.s[sku.item.id] = true; // 有选购则默认展开规格区，避免看不到已选规格
+    const i = sku.item.variants.findIndex(v => v.key === k);
+    if(i >= 2) expanded.v[sku.item.id] = true;
+  }
+});
+
+/* 初始化 */
+renderChips();
+renderGrid();
+renderFilterBar();
+updateBar();
+renderList();
+</script>
+</body>
+</html>
