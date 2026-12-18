@@ -1,0 +1,67 @@
+# 从 WorkBuddy 源站拉取最新「礼品选购清单」页面与缺失图片，提交回本仓库。
+# 触发方式：
+#   1) 手动：Actions 页面点 “Run workflow”
+#   2) 本文件被修改并推送时自动运行一次
+# 注意：运行会用源站页面整体覆盖 index.html，手工改过的内容不会保留。
+name: sync-source
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取源站页面并补齐图片
+        run: |
+          set -euo pipefail
+          SHARE="https://ab66b96d01a30f4fc.app.workbuddy.host/?sharecode=XOQVH37E4E"
+          BASE="https://ab66b96d01a30f4fc.app.workbuddy.host"
+
+          echo "== 抓取分享页（同时取 cookie）=="
+          curl -sS -m 120 -c cj.txt "$SHARE" -o /tmp/new_index.html
+          SIZE=$(wc -c < /tmp/new_index.html)
+          echo "page bytes: $SIZE"
+          test "$SIZE" -gt 50000
+          grep -q 'const ITEMS' /tmp/new_index.html
+
+          cp /tmp/new_index.html index.html
+          mkdir -p img
+
+          echo "== 比对图片引用 =="
+          grep -o '[A-Za-z0-9_]*\.jpg' index.html | sort -u > /tmp/refs.txt
+          echo "refs: $(wc -l < /tmp/refs.txt)"
+
+          missed=0
+          while read -r f; do
+            [ -s "img/$f" ] && continue
+            echo "fetch img/$f"
+            if ! curl -sfS -m 60 -b cj.txt "$BASE/img/$f" -o "img/$f"; then
+              echo "FAILED img/$f"
+              rm -f "img/$f"
+              exit 1
+            fi
+            S=$(wc -c < "img/$f")
+            [ "$S" -gt 500 ] || { echo "TOO SMALL img/$f ($S bytes)"; rm -f "img/$f"; exit 1; }
+            missed=$((missed+1))
+          done < /tmp/refs.txt
+          echo "downloaded new images: $missed"
+
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "sync: 同步源站页面与图片 $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+            echo "pushed"
+          fi
