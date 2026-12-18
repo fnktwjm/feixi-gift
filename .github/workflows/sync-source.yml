@@ -25,9 +25,10 @@ jobs:
           set -euo pipefail
           SHARE="https://ab66b96d01a30f4fc.app.workbuddy.host/?sharecode=XOQVH37E4E"
           BASE="https://ab66b96d01a30f4fc.app.workbuddy.host"
+          JAR=/tmp/cj.txt
 
           echo "== 抓取分享页（同时取 cookie）=="
-          curl -sS -m 120 -c cj.txt "$SHARE" -o /tmp/new_index.html
+          curl -sS -m 120 -c "$JAR" "$SHARE" -o /tmp/new_index.html
           SIZE=$(wc -c < /tmp/new_index.html)
           echo "page bytes: $SIZE"
           test "$SIZE" -gt 50000
@@ -44,7 +45,7 @@ jobs:
           while read -r f; do
             [ -s "img/$f" ] && continue
             echo "fetch img/$f"
-            if ! curl -sfS -m 60 -b cj.txt "$BASE/img/$f" -o "img/$f"; then
+            if ! curl -sfS -m 60 -b "$JAR" "$BASE/img/$f" -o "img/$f"; then
               echo "FAILED img/$f"
               rm -f "img/$f"
               exit 1
@@ -57,7 +58,8 @@ jobs:
 
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
-          git add -A
+          git add index.html
+          git add img
           if git diff --cached --quiet; then
             echo "no changes"
           else
